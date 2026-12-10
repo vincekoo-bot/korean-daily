@@ -107,86 +107,14 @@ form.add input{min-height:44px;border:1px solid var(--line);border-radius:12px;p
   <nav id="nav"><a href="#today">Today</a><a href="#scenes">Lessons</a><a href="#sounds">Sounds</a><a href="#words">My words</a></nav>
 </div></header>
 <main id="app"><p>Loading your practice…</p></main>
+<script src="content.js"></script>
 <script>
 {
 // ---------- CONTENT ----------
 // lines: [English, Korean, how it sounds (optional)]
-const SCENES=[
-{id:'s1',title:'Ordering at a restaurant',kt:'식당에서',track:'Everyday',who:'To the server (polite 요)',
-lines:[['Two people. Can we sit by the window?','두 명이요. 창가 자리 앉아도 돼요?','앉아도 → [안자도]'],['What is the best dish here?','여기 뭐가 제일 맛있어요?','맛있어요 → [마시써요]'],['Not too spicy, please.','너무 맵지 않게 해 주세요.','맵지 않게 → [맵찌 안케]'],['Could we get some more side dishes?','반찬 좀 더 주실 수 있어요?'],['Can we pay separately?','따로 계산해도 돼요?','계산해도 → [계사내도]']],
-why:{t:'-아/어도 돼요? asks "Is it okay if…?"',b:'Add -아/어도 돼요 to a verb to ask permission. The answer is 네, 돼요 (yes, it is fine) or 안 돼요 (no). Swap 돼요 for 될까요? to sound softer and more polite.',ex:[['앉아도 돼요?','May I sit?'],['사진 찍어도 될까요?','Would it be okay to take a photo?'],['여기 주차하면 안 돼요.','You can\'t park here.']]},
-lvl:{en:'Please give me some water.',f:'물 좀 줘.',s:'물 좀 주세요.',b:'물 좀 주시겠습니까?'}},
-{id:'s2',title:'Morning with my daughter',kt:'딸이랑 아침',track:'Family',who:'To your 8-year-old (반말)',
-lines:[['Did you sleep well?','잘 잤어?','잤어 → [자써]'],['Brush your teeth and wash your face.','이 닦고 세수해.','닦고 → [닥꼬]'],['What do you want for breakfast?','아침 뭐 먹고 싶어?','먹고 싶어 → [먹꼬 시퍼]'],['Hurry up, we are going to be late.','빨리 해, 늦겠다.','늦겠다 → [늗껟따]'],['Have a good day at school!','학교 잘 다녀와!','학교 → [학꾜]']],
-why:{t:'Talking to kids: drop the 요',b:'With your own children you speak 반말: take the polite 요 off. 먹어요 becomes 먹어, 해요 becomes 해. The same -아/어 form works as a statement, a question (rising tone), or a gentle command.',ex:[['먹어요 → 먹어','eat / are you eating?'],['자요 → 자','sleep'],['다녀오세요 → 다녀와','go and come back safely']]},
-lvl:{en:'Eat a lot.',f:'많이 먹어.',s:'많이 드세요.',b:'많이 드십시오.'}},
-{id:'s3',title:'Small talk on the golf course',kt:'골프장에서',track:'Everyday',who:'To a playing partner you just met (요)',
-lines:[['Nice shot!','나이스 샷!'],['How long have you been playing golf?','골프 치신 지 얼마나 되셨어요?','되셨어요 → [되셔써요]'],['I have played about five years, but I am still not good.','한 5년 쳤는데 아직 잘 못 쳐요.','못 쳐요 → [몯 처요]'],['The wind is really strong today.','오늘 바람이 많이 부네요.','많이 → [마니]'],['Want to grab a drink after the round?','끝나고 한잔하실래요?','한잔하실래요 → [한자나실래요]']],
-why:{t:'-네요: reacting to what you notice right now',b:'-네요 says "oh, I see that…". Use it when you notice something in the moment: the weather, a good shot, tasty food. It sounds warm and natural in small talk. Compare 바람이 불어요 (the wind blows, a plain fact) with 바람이 부네요 (wow, it is windy).',ex:[['잘 치시네요!','You play really well!'],['맛있네요.','Oh, this is tasty.'],['벌써 다섯 시네요.','It is already five o\'clock.']]},
-lvl:{en:'Where are you going?',f:'어디 가?',s:'어디 가세요?',b:'어디 가십니까?'}},
-{id:'s4',title:'Calling a client',kt:'거래처 통화',track:'Business',who:'To a client (formal 습니다)',
-lines:[['Hello, this is Vincent.','안녕하세요, 빈센트입니다.','입니다 → [임니다]'],['Is now a good time to talk?','지금 통화 괜찮으십니까?','괜찮으십니까 → [괜차느심니까]'],['I am calling about next week\'s meeting.','다음 주 회의 때문에 연락드렸습니다.','연락 → [열락]'],['I will send you the materials by email.','자료는 이메일로 보내 드리겠습니다.'],['Thank you for your time.','시간 내 주셔서 감사합니다.','감사합니다 → [감사함니다]']],
-why:{t:'-아/어 드리다: doing something for someone above you',b:'주다 means "give / do for someone". When the other person is higher (a client, an elder), use the humble 드리다 instead: 보내 줄게 becomes 보내 드리겠습니다. You lower yourself to raise them.',ex:[['보내 드릴게요.','I will send it to you.'],['도와 드릴까요?','Shall I help you?'],['연락드리겠습니다.','I will contact you.']]},
-lvl:{en:'Have you eaten?',f:'밥 먹었어?',s:'식사하셨어요?',b:'식사하셨습니까?'}},
-{id:'s5',title:'Dinner plans with my wife',kt:'아내랑 저녁',track:'With my wife',who:'To your wife (반말)',
-lines:[['What should we eat tonight?','오늘 저녁 뭐 먹을까?','먹을까 → [머글까]'],['I don\'t feel like cooking.','요리하기 귀찮아.','귀찮아 → [귀차나]'],['Should we order delivery?','배달 시킬까?'],['Anything you want is fine.','너 먹고 싶은 거 아무거나 괜찮아.','괜찮아 → [괜차나]'],['I will do the dishes.','설거지는 내가 할게.','할게 → [할께]']],
-why:{t:'-(으)ㄹ까? "shall we" vs -(으)ㄹ게 "I will"',b:'-(으)ㄹ까? invites the other person to decide with you: 먹을까? (shall we eat?). -(으)ㄹ게 is you promising or volunteering: 할게 (I will do it, for you). Both are everyday 반말 at home; add 요 for polite.',ex:[['커피 마실까?','Shall we get coffee?'],['내가 갈게.','I will go.'],['제가 할게요.','I will do it (polite).']]},
-lvl:{en:'Let\'s go together.',f:'같이 가자.',s:'같이 가요.',b:'같이 가시죠.'}},
-{id:'s6',title:'Taxi and directions',kt:'택시 타기',track:'Everyday',who:'To a driver or passer-by (요)',
-lines:[['Please take me to Gangnam Station.','강남역으로 가 주세요.','강남역 → [강남녁]'],['How long does it take?','얼마나 걸려요?'],['Please stop over there.','저기서 세워 주세요.'],['Can I pay by card?','카드 돼요?'],['Where is the nearest subway station?','제일 가까운 지하철역이 어디예요?','지하철역이 → [지하철려기]']],
-why:{t:'(으)로: "toward / by means of"',b:'(으)로 marks a direction or a tool. After a vowel or ㄹ use 로, after other consonants use 으로. 강남역으로 (to Gangnam Station), 카드로 (by card), 버스로 (by bus).',ex:[['집으로 가 주세요.','Please go home / to my house.'],['카드로 할게요.','I will pay by card.'],['오른쪽으로 가세요.','Go to the right.']]},
-lvl:{en:'Wait a moment.',f:'잠깐만.',s:'잠깐만요.',b:'잠시만 기다려 주십시오.'}},
-{id:'s7',title:'Baby time with the grandparents',kt:'아기와 부모님',track:'Family',who:'To your in-laws or parents (honorific 요)',
-lines:[['The baby just fell asleep.','아기 방금 잠들었어요.','잠들었어요 → [잠드러써요]'],['The baby ate really well today.','오늘 아기가 잘 먹었어요.','먹었어요 → [머거써요]'],['Could you hold the baby for a moment?','잠깐 아기 좀 안아 주실래요?','안아 → [아나]'],['The baby is teething, so fussy lately.','요즘 이가 나서 많이 보채요.'],['Thank you for always helping us.','항상 도와주셔서 감사해요.']],
-why:{t:'-시-: raising the person you talk about',b:'Put -시- in the verb when the subject is an elder: 주세요, 주실래요, 주셔서 all carry it. You never use -시- about yourself or the baby. That is why it is 아기가 먹었어요 but 아버님이 드셨어요.',ex:[['어머님, 피곤하세요?','Mom, are you tired?'],['아버님이 오셨어요.','Father has arrived.'],['아기가 웃어요.','The baby is smiling (no -시-).']]},
-lvl:{en:'Are you tired?',f:'피곤해?',s:'피곤하세요?',b:'피곤하십니까?'}},
-{id:'s8',title:'Watching baseball with a friend',kt:'야구 보기',track:'Everyday',who:'To a close friend (반말)',
-lines:[['What is the score?','몇 대 몇이야?','몇 대 몇이야 → [멷 때 며치야]'],['Which team do you root for?','너 어느 팀 응원해?'],['That is a home run!','홈런이다!','홈런 → [홈넌]'],['The pitcher is throwing really well today.','오늘 투수 진짜 잘 던진다.'],['Want to go see a game this weekend?','이번 주말에 야구 보러 갈래?']],
-why:{t:'-(으)러 가다: going somewhere to do something',b:'Attach -(으)러 to a verb, then a movement verb (가다, 오다). 보러 가다 = go to watch, 먹으러 가다 = go to eat. It only works with coming and going.',ex:[['밥 먹으러 갈래?','Want to go eat?'],['골프 치러 가요.','I am going to play golf.'],['친구 만나러 왔어요.','I came to meet a friend.']]},
-lvl:{en:'Do you want to watch together?',f:'같이 볼래?',s:'같이 보실래요?',b:'같이 보시겠습니까?'}},
-{id:'s9',title:'In a business meeting',kt:'회의',track:'Business',who:'To colleagues and partners (formal 습니다)',
-lines:[['Let\'s get started.','그럼 시작하겠습니다.','시작하겠습니다 → [시자카겓씀니다]'],['Could you explain that part once more?','그 부분 다시 한번 설명해 주시겠습니까?'],['I agree with that opinion.','그 의견에 동의합니다.','동의합니다 → [동이함니다]'],['Let me review it and get back to you.','검토해 보고 다시 말씀드리겠습니다.'],['When is the deadline?','마감일이 언제입니까?']],
-why:{t:'말씀: one word, two directions',b:'말씀 is the respectful word for speech. 말씀하시다 is what the other person does (they speak, raised). 말씀드리다 is what you do (you speak to them, humble). Mixing these up is a common heritage-speaker slip.',ex:[['말씀하세요.','Please go ahead (speak).'],['제가 말씀드릴게요.','Let me tell you.'],['말씀 많이 들었습니다.','I have heard a lot about you.']]},
-lvl:{en:'Understood.',f:'알았어.',s:'알겠어요.',b:'알겠습니다.'}},
-{id:'s10',title:'Checking in at a hotel',kt:'호텔 체크인',track:'Everyday',who:'To the front desk (polite 요)',
-lines:[['I have a reservation, I would like to check in.','예약했는데요, 체크인하려고요.','예약했는데요 → [예야캗는데요]'],['What time is breakfast?','조식은 몇 시예요?','몇 시 → [멷 씨]'],['Could I check out late?','늦게 체크아웃해도 될까요?','늦게 → [늗께]'],['Could you recommend a good restaurant nearby?','근처에 맛집 좀 추천해 주시겠어요?','맛집 → [맏찝]'],['Could you keep my luggage?','짐 좀 맡아 주세요.','맡아 → [마타]']],
-why:{t:'-는데요: setting the scene softly',b:'Ending with -는데요 gives background and leaves room for the other person to respond. 예약했는데요… means "I made a reservation, so…". It makes requests sound much less blunt than a flat statement.',ex:[['저 예약했는데요.','I have a reservation (so…).'],['방이 좀 추운데요.','The room is a bit cold…'],['이거 주문 안 했는데요.','I didn\'t order this…']]},
-lvl:{en:'Thank you.',f:'고마워.',s:'고마워요.',b:'감사합니다.'}},
-{id:'s11',title:'Movie night at home',kt:'영화 보는 밤',track:'With my wife',who:'To your wife (반말)',
-lines:[['What movie do you want to watch?','무슨 영화 보고 싶어?','보고 싶어 → [보고 시퍼]'],['Have you seen this one?','이거 봤어?','봤어 → [봐써]'],['I heard this one is really good.','이거 진짜 재밌대.','재밌대 → [재믿때]'],['Let\'s get some popcorn.','팝콘 먹자.'],['The ending was surprising.','결말이 의외였어.','결말이 → [결마리]']],
-why:{t:'-대: "I heard that…"',b:'-대 is short for -다고 해 and passes on what someone else said. 재밌대 = they say it is fun. With nouns it becomes -(이)래: 공포 영화래 (they say it is a horror movie). Add 요 for polite: 재밌대요.',ex:[['내일 비 온대.','They say it will rain tomorrow.'],['그 식당 맛있대요.','I heard that restaurant is good.'],['오늘 휴일이래.','They say today is a holiday.']]},
-lvl:{en:'That was fun.',f:'재밌었어.',s:'재밌었어요.',b:'즐거웠습니다.'}},
-{id:'s12',title:'Meeting another parent at school',kt:'학부모 만남',track:'Family',who:'To a parent you just met (polite 요)',
-lines:[['Nice to meet you.','처음 뵙겠습니다.','뵙겠습니다 → [뵙껟씀니다]'],['Which class is your child in?','아이가 몇 반이에요?','몇 반 → [멷 빤]'],['My daughter talks about your child a lot.','우리 딸이 그 친구 얘기를 많이 해요.'],['I grew up in America.','저는 미국에서 자랐어요.'],['My Korean is not perfect, thank you for understanding.','한국어가 서툴러서 양해 부탁드려요.','한국어 → [한구거]']],
-why:{t:'저 vs 나, 저희 vs 우리',b:'저 is the humble "I", 나 the casual one. 저희 is the humble "we/our", 우리 the plain one. Koreans say 우리 딸, 우리 집 even for "my": it feels warmer. With strangers and business, 저 and 저희 are safest, except for 우리 나라 and 우리 딸 which stay as they are.',ex:[['저는 빈센트예요.','I am Vincent (humble).'],['저희 회사는…','Our company… (humble)'],['우리 딸이에요.','This is my daughter.']]},
-lvl:{en:'I am Vincent.',f:'나 빈센트야.',s:'저는 빈센트예요.',b:'저는 빈센트입니다.'}},
-{id:'s13',title:'Shopping',kt:'쇼핑',track:'Everyday',who:'To a shop clerk (polite 요)',
-lines:[['How much is this?','이거 얼마예요?'],['Do you have a bigger size?','더 큰 사이즈 있어요?','있어요 → [이써요]'],['Can I try it on?','입어 봐도 돼요?','입어 → [이버]'],['I am just looking.','그냥 구경하는 거예요.'],['Could you give me a small discount?','좀 깎아 주시면 안 돼요?','깎아 → [까까]']],
-why:{t:'-아/어 보다: "try doing"',b:'-아/어 보다 means try something out: 입어 보다 (try on), 먹어 보다 (try eating). In the past it means "have done before": 먹어 봤어요 = I have tried it.',ex:[['한번 먹어 보세요.','Give it a try.'],['신어 봐도 돼요?','Can I try these shoes on?'],['한국 가 봤어요?','Have you been to Korea?']]},
-lvl:{en:'Please show me that.',f:'그거 보여 줘.',s:'그거 보여 주세요.',b:'그것 좀 보여 주시겠습니까?'}},
-{id:'s14',title:'At the pharmacy for the baby',kt:'약국에서',track:'Family',who:'To the pharmacist (polite 요)',
-lines:[['The baby has had a fever since last night.','아기가 어젯밤부터 열이 나요.','열이 → [여리]'],['Do you have fever medicine for babies?','아기용 해열제 있어요?','해열제 → [해열쩨]'],['How often should I give it?','몇 시간마다 먹여야 돼요?','먹여야 → [머겨야]'],['Is there anything I should be careful about?','주의할 점이 있어요?','점이 → [쩌미]'],['A receipt, please.','영수증 주세요.']],
-why:{t:'-아/어야 돼요: "have to"',b:'-아/어야 돼요 (or the slightly more formal -아/어야 해요) means must or have to. 먹여야 돼요 = (I) have to feed it. As a question it asks what you need to do.',ex:[['지금 가야 돼요.','I have to go now.'],['예약해야 돼요?','Do I need a reservation?'],['일찍 자야 해.','You have to sleep early.']]},
-lvl:{en:'Are you okay?',f:'괜찮아?',s:'괜찮으세요?',b:'괜찮으십니까?'}},
-{id:'s15',title:'Company dinner (회식)',kt:'회식 자리',track:'Business',who:'To your boss and partners (formal)',
-lines:[['Thank you for the meal (before eating).','잘 먹겠습니다.','먹겠습니다 → [먹껟씀니다]'],['Let me pour you a drink.','제가 한잔 따라 드릴게요.','드릴게요 → [드릴께요]'],['Cheers!','건배!'],['Thank you for the meal (after eating).','잘 먹었습니다.','먹었습니다 → [머걷씀니다]'],['I look forward to working with you.','앞으로 잘 부탁드립니다.','앞으로 → [아프로]']],
-why:{t:'-겠-: before vs -었-: after',b:'잘 먹겠습니다 uses -겠- (intention: I am about to eat well) and is said before the meal. 잘 먹었습니다 uses -었- (past) and is said after. The same pattern works for 다녀오겠습니다 (leaving) and 다녀왔습니다 (coming back).',ex:[['다녀오겠습니다.','I will be back (leaving).'],['다녀왔습니다.','I am back.'],['수고하셨습니다.','Thanks for your hard work.']]},
-lvl:{en:'Please have a seat here.',f:'여기 앉아.',s:'여기 앉으세요.',b:'이쪽으로 앉으십시오.'}},
-{id:'s16',title:'Weekend plans with my wife',kt:'주말 계획',track:'With my wife',who:'To your wife (반말)',
-lines:[['What do you want to do this weekend?','이번 주말에 뭐 하고 싶어?'],['Let\'s take the kids to the park.','애들 데리고 공원 가자.'],['If the weather is nice, let\'s go for a drive.','날씨 좋으면 드라이브 가자.','좋으면 → [조으면]'],['I am going to play golf Saturday morning.','토요일 아침에 골프 치러 갈 거야.','갈 거야 → [갈 꺼야]'],['I will be back before lunch.','점심 전에는 올게.','올게 → [올께]']],
-why:{t:'-(으)면: "if / when"',b:'Attach -(으)면 to make an if-clause: 좋으면 (if it is nice), 끝나면 (when it ends). After a vowel use -면, after a consonant -으면. The second half can be anything: a suggestion, a plan, a question.',ex:[['비 오면 집에 있자.','If it rains, let\'s stay home.'],['끝나면 전화해.','Call me when you are done.'],['시간 있으면 만나요.','Let\'s meet if you have time.']]},
-lvl:{en:'What are you doing this weekend?',f:'주말에 뭐 해?',s:'주말에 뭐 하세요?',b:'주말에 무슨 계획 있으십니까?'}}
-];
-const SOUNDS=[
-{k:'eo',n:'ㅓ vs ㅗ',tip:'ㅓ is an open "uh" with relaxed, flat lips. ㅗ is a tight "oh" with rounded lips. Americans often say both as "oh", so 거기 comes out like 고기.',p:[['거기','there'],['고기','meat'],['벌','bee'],['볼','cheek'],['넣다','put in'],['놓다','put down']]},
-{k:'b',n:'ㅂ / ㅃ / ㅍ',tip:'ㅂ is soft with almost no puff of air. ㅃ is tense: tighten your throat, no air. ㅍ has a strong puff (hold paper in front of your mouth, it should move).',p:[['불','fire'],['뿔','horn'],['풀','grass'],['비다','be empty'],['삐다','sprain'],['피다','bloom']]},
-{k:'d',n:'ㄷ / ㄸ / ㅌ',tip:'Same three-way pattern. 달 (moon) is soft, 딸 (daughter) is tense with no air, 탈 (mask) bursts with air. You use 딸 every day.',p:[['달','moon'],['딸','daughter'],['탈','mask'],['덕','virtue'],['떡','rice cake'],['턱','chin']]},
-{k:'g',n:'ㄱ / ㄲ / ㅋ',tip:'ㄱ is soft, close to a light "k" at the start of a word and "g" in the middle. ㄲ is tight with no air. ㅋ bursts with air.',p:[['굴','oyster'],['꿀','honey'],['개','dog'],['깨','sesame'],['기','energy'],['키','height']]},
-{k:'j',n:'ㅈ / ㅉ / ㅊ',tip:'ㅈ is soft "j/ch", ㅉ is tense with no air, ㅊ is a strong "ch" with air.',p:[['자다','sleep'],['짜다','be salty'],['차다','be cold'],['진','gin'],['찐','steamed'],['친','close']]},
-{k:'s',n:'ㅅ vs ㅆ',tip:'ㅅ is a light, breathy "s". ㅆ is a hard, hissing "ss" with tense lips. 사요 (I buy) vs 싸요 (it is cheap).',p:[['사다','buy'],['싸다','be cheap'],['살','flesh'],['쌀','rice'],['서요','I stand'],['써요','I write']]},
-{k:'eu',n:'ㅡ vs ㅜ',tip:'ㅡ is said with flat, spread lips (like a tight smile, tongue back). ㅜ is "oo" with rounded lips.',p:[['그','that'],['구','nine'],['들','field'],['둘','two'],['크다','be big'],['쿠키','cookie']]},
-{k:'bc',n:'Batchim and linking',tip:'A final consonant slides into the next syllable when it starts with ㅇ (맛있어요 → 마시써요). ㅂ before ㄴ/ㅁ turns into ㅁ (합니다 → 함니다). ㅎ often goes silent (좋아요 → 조아요).',p:[['맛있어요','마시써요'],['한국어','한구거'],['감사합니다','감사함니다'],['같이','가치'],['좋아요','조아요'],['학교','학꾜']]}
-];
+const C=window.KD_CONTENT;const SCENES=C.lessons,SOUNDS=C.sounds,ORDER=C.order;
+const CAT=Object.fromEntries(C.categories.map(c=>[c.id,c])),LEVEL=Object.fromEntries(C.levels.map(l=>[l.id,l]));
+SCENES.forEach(sc=>{sc.track=(CAT[sc.category]||{name:sc.category}).name});
 const LVL=[['f','Friend / family (반말)'],['s','Stranger (polite 요)'],['b','Business (formal 습니다)']];
 const CAP=6, IV=[1,2,4,7,14,30,60];
 // ---------- STATE ----------
@@ -280,7 +208,9 @@ function rateCard(id,r){const c=S.cards[id]||{b:0,due:dkey(),n:0};c.n++;
  if(r===1){c.b=Math.min(c.b+1,IV.length-1);c.due=addDays(IV[c.b])}else if(r===2){c.due=addDays(1)}else{c.b=0;c.due=addDays(1)}
  S.cards[id]=c}
 // ---------- SESSION ----------
-function newSession(){const sc=SCENES[S.next%SCENES.length];return {date:dkey(),scene:sc.id,step:0,i:0,warm:dueList(),wi:0,lv:{},start:Date.now(),done:false,stats:{easy:0,effort:0,blank:0}}}
+function lastDone(){const m={};(S.hist||[]).forEach(x=>{m[x.s]=x.d});return m}
+function nextScene(){const m=lastDone();const id=ORDER.find(i=>!m[i])||ORDER.slice().sort((a,b)=>m[a]<m[b]?-1:m[a]>m[b]?1:0)[0];return SCENES.find(s=>s.id===id)||SCENES[0]}
+function newSession(){const sc=nextScene();return {date:dkey(),scene:sc.id,step:0,i:0,warm:dueList(),wi:0,lv:{},start:Date.now(),done:false,stats:{easy:0,effort:0,blank:0}}}
 function session(){if(!S.today||S.today.date!==dkey())S.today=newSession();return S.today}
 // ---------- RENDER ----------
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -318,7 +248,7 @@ function navRow(s,sc){const a=seq(s,sc);const k=seqIdx(s,a);return '<div class="
 function vToday(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);
  if(s.done)return vDone(s,sc);
  if(s.step===0&&s.wi>=s.warm.length){s.step=1}
- let h=rail(s.step)+'<div class="meta"><span><b>'+esc(sc.title)+'</b> · '+esc(sc.kt)+' · <span class="tag">'+esc(sc.track)+'</span></span><span class="timer">about 15 min</span></div>'+navRow(s,sc);
+ let h=rail(s.step)+'<div class="meta"><span><b>'+esc(sc.title)+'</b> · '+esc(sc.kt)+' · <span class="tag">'+esc(sc.track)+'</span> <span class="tag">'+esc(LEVEL[sc.level].name)+'</span></span><span class="timer">about 15 min</span></div>'+navRow(s,sc);
  if(s.step===0){const p=phrase(s.warm[s.wi]);if(!p){s.wi++;return vToday()}h+=phraseCard(p,'Warm-up from '+esc(p.src),(s.wi+1)+' of '+s.warm.length)+'<p class="hint">Warm-up is capped at '+CAP+'. Anything else waits its turn, so it never piles up.</p>'}
  else if(s.step===1){const l=sc.lines[s.i];h+=phraseCard({id:sc.id+'-'+s.i,en:l[0],ko:l[1],pr:l[2],ctx:sc.who},'Today\'s scene',(s.i+1)+' of '+sc.lines.length)}
  else if(s.step===2){h+='<div class="card why"><span class="tag">One why</span><h2>'+esc(sc.why.t)+'</h2><p>'+esc(sc.why.b)+'</p><div class="ex">'+sc.why.ex.map(e=>'<div><button class="b2" data-act="say" data-t="'+esc(e[0])+'" aria-label="Hear">'+SPK+'</button><span><span class="k">'+esc(e[0])+'</span><br><span class="e">'+esc(e[1])+'</span></span></div>').join('')+'</div><div class="row"><button class="b1" data-act="next">Got it</button></div></div>'}
@@ -328,24 +258,26 @@ function vToday(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);
   '<div class="row" style="margin-top:8px">'+(r?'':'<button class="b3" data-act="lvshow" data-k="'+k+'">Show</button>')+'<button class="b2" data-act="say" data-t="'+esc(t)+'">'+SPK+'Hear</button>'+mineBtn(sc.id+'-lv'+k)+'</div></div>'}).join('')+
   '</div><div class="row"><button class="b1" data-act="finish">Finish today</button></div></div>'}
  return h}
-function vDone(s,sc){const mins=Math.max(1,Math.round(((s.end||Date.now())-s.start)/60000));const nxt=SCENES[S.next%SCENES.length];
+function vDone(s,sc){const mins=Math.max(1,Math.round(((s.end||Date.now())-s.start)/60000));const nxt=nextScene();
  return '<div class="card sheet done"><span class="tag">오늘 끝!</span><h2 style="margin:10px 0 6px">Nice work. That is day '+streakCount()+' in a row.</h2><p class="ctx">You spoke today\'s scene, '+s.warm.length+' warm-up phrase'+(s.warm.length===1?'':'s')+', and one sentence three ways.</p>'+
  '<div class="stats"><div><span class="big">'+s.stats.easy+'</span><small>came easily</small></div><div><span class="big">'+s.stats.effort+'</span><small>took effort</small></div><div><span class="big">'+s.stats.blank+'</span><small>blanked</small></div></div>'+
  '<p>Tomorrow: <b>'+esc(nxt.title)+'</b>. Blanked phrases come back in the warm-up.</p><p class="ctx">Got stuck on a word with your family today? Add it to <a href="#words">My words</a> and it will show up in your warm-up.</p>'+
  '<div class="row"><button class="b2" data-act="again">Practice this scene again</button><a class="b3" href="#scenes" style="display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;text-decoration:none;color:inherit;border:1px solid var(--line);font-weight:700">See all lessons</a></div><div class="note">Took about '+mins+' min.</div></div>'}
 const fmtD=k=>new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-function vScenes(){const s=session();const hist=S.hist||[];const byS={};hist.forEach(x=>(byS[x.s]=byS[x.s]||[]).push(x.d));
- const recent=hist.slice(-10).reverse();
- return '<h2 class="sec">Lessons</h2><p class="lead">All '+SCENES.length+' lessons, in the order they come up each day. Open one to read its phrases, or tap Redo to practice it again now.</p>'+
- (recent.length?'<h3 style="font-size:18px;margin:4px 0 8px">Recent days</h3><div class="list" style="margin-bottom:22px">'+recent.map(x=>{const i=SCENES.findIndex(c=>c.id===x.s);const sc=SCENES[i];if(!sc)return '';return '<div class="it"><div class="grow"><div class="t">'+esc(fmtD(x.d))+'</div><div class="s">Lesson '+(i+1)+' · '+esc(sc.title)+'</div></div><button class="b2" data-act="pick" data-i="'+i+'">Redo</button></div>'}).join('')+'</div>':'')+
- '<h3 style="font-size:18px;margin:4px 0 8px">All lessons</h3><div class="list">'+
- SCENES.map((sc,i)=>{const seen=sc.lines.filter((_,j)=>S.cards[sc.id+'-'+j]).length;const ds=byS[sc.id]||[];const isT=s.scene===sc.id;
- return '<div class="it'+(isT?' next':'')+'" style="display:block"><div style="display:flex;align-items:center;gap:12px"><div class="grow"><div class="t">'+(i+1)+'. '+esc(sc.title)+' <span style="font-weight:400;color:var(--soft)">'+esc(sc.kt)+'</span></div><div class="s"><span class="tag">'+esc(sc.track)+'</span> '+
- (ds.length?'Done '+esc(fmtD(ds[ds.length-1]))+(ds.length>1?' · '+ds.length+' times':''):isT?'Today\'s lesson':'Not done yet')+(seen?' · '+seen+' of 5 phrases in review':'')+'</div></div><button class="'+(isT?'b1':'b2')+'" data-act="pick" data-i="'+i+'">'+(isT?'Go':ds.length?'Redo':'Start')+'</button></div>'+
+function lessonRow(sc,s,m,cnt){const i=SCENES.indexOf(sc);const seen=sc.lines.filter((_,j)=>S.cards[sc.id+'-'+j]).length;const isT=s.scene===sc.id;const d=m[sc.id];
+ return '<div class="it'+(isT?' next':'')+'" style="display:block"><div style="display:flex;align-items:center;gap:12px"><div class="grow"><div class="t">'+esc(sc.title)+' <span style="font-weight:400;color:var(--soft)">'+esc(sc.kt)+'</span></div><div class="s"><span class="tag">'+esc(LEVEL[sc.level].name)+'</span> '+(sc.essential?'<span class="tag" style="background:var(--red);color:#fff">Essential</span> ':'')+
+ (d?'Done '+esc(fmtD(d))+(cnt[sc.id]>1?' · '+cnt[sc.id]+' times':''):isT?'Today\'s lesson':'Not done yet')+(seen?' · '+seen+' of 5 in review':'')+'</div></div><button class="'+(isT?'b1':'b2')+'" data-act="pick" data-i="'+i+'">'+(isT?'Go':d?'Redo':'Start')+'</button></div>'+
  '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px;color:var(--soft);min-height:32px">Show phrases and grammar</summary><div class="ex">'+
  sc.lines.map(l=>'<div><button class="b2" data-act="say" data-t="'+esc(l[1])+'" aria-label="Hear">'+SPK+'</button><span><span class="k">'+esc(l[1])+'</span><br><span class="e">'+esc(l[0])+(l[2]?' · '+esc(l[2]):'')+'</span></span></div>').join('')+
  '</div><p style="margin:12px 0 4px"><b>Why:</b> '+esc(sc.why.t)+'</p><p class="ctx" style="margin:0">'+esc(sc.why.b)+'</p>'+
- '<p style="margin:12px 0 4px"><b>Level switch:</b> '+esc(sc.lvl.en)+'</p><p class="ctx" style="margin:0">'+LVL.map(([k,n])=>esc(n.split(' (')[0])+': '+esc(sc.lvl[k])).join(' · ')+'</p></details></div>'}).join('')+'</div>'}
+ '<p style="margin:12px 0 4px"><b>Level switch:</b> '+esc(sc.lvl.en)+'</p><p class="ctx" style="margin:0">'+LVL.map(([k,n])=>esc(n.split(' (')[0])+': '+esc(sc.lvl[k])).join(' · ')+'</p></details></div>'}
+function vScenes(){const s=session();const hist=S.hist||[];const m=lastDone();const cnt={};hist.forEach(x=>cnt[x.s]=(cnt[x.s]||0)+1);
+ const nx=nextScene();const recent=hist.slice(-10).reverse();const doneN=Object.keys(m).length;
+ return '<h2 class="sec">Lessons</h2><p class="lead">'+doneN+' of '+SCENES.length+' done. Your daily lesson follows a recommended path: practical essentials first, mixed with lessons from your own life.</p>'+
+ '<div class="card sheet" style="margin-bottom:22px"><span class="tag">Recommended next</span><h3 style="font-size:22px;margin:8px 0 4px">'+esc(nx.title)+' <span style="font-weight:400;color:var(--soft);font-size:16px">'+esc(nx.kt)+'</span></h3><p class="ctx" style="margin:0 0 10px">'+(nx.essential?'An essential: phrases almost every conversation in Korea needs.':'From your interests: '+esc(nx.track)+'.')+' Level: '+esc(LEVEL[nx.level].name)+'.</p><button class="b1" data-act="pick" data-i="'+SCENES.indexOf(nx)+'">'+(s.scene===nx.id?'Go to it':'Practice this now')+'</button></div>'+
+ (recent.length?'<h3 style="font-size:18px;margin:4px 0 8px">Recent days</h3><div class="list" style="margin-bottom:22px">'+recent.map(x=>{const sc=SCENES.find(c=>c.id===x.s);if(!sc)return '';return '<div class="it"><div class="grow"><div class="t">'+esc(fmtD(x.d))+'</div><div class="s">'+esc(sc.title)+'</div></div><button class="b2" data-act="pick" data-i="'+SCENES.indexOf(sc)+'">Redo</button></div>'}).join('')+'</div>':'')+
+ C.categories.map(c=>{const ls=ORDER.map(id=>SCENES.find(x=>x.id===id)).filter(x=>x&&x.category===c.id).sort((a,b)=>a.level-b.level);if(!ls.length)return '';
+  return '<h3 style="font-size:18px;margin:18px 0 2px">'+esc(c.name)+'</h3><p class="ctx" style="margin:0 0 8px">'+esc(c.desc)+'</p><div class="list">'+ls.map(sc=>lessonRow(sc,s,m,cnt)).join('')+'</div>'}).join('')}
 function vSounds(){const rows=SOUNDS.map(x=>{const o=S.snd[x.k]||{a:0,m:0};const acc=o.a?Math.round(100*(1-o.m/o.a)):null;return {x,o,acc}});
  const sorted=[...rows].sort((a,b)=>(a.acc??101)-(b.acc??101));
  return '<h2 class="sec">Sounds</h2><p class="lead">Every time you speak, the app checks the sounds American speakers usually mix up. Weakest first. Tap a word to hear it, then the mic to say it.</p>'+
@@ -371,7 +303,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  if(a==='next'){s.step=3;save();render();window.scrollTo({top:0});return}
  if(a==='lvmic'){const k=b.dataset.k;startMic('lv'+k,sc.lvl[k],(said)=>{const r=check(sc.lvl[k],said);s.lv[k]=r?{score:r.hasH?r.score:null,html:r.hasH?r.html:'',said}:{score:null,said:'(nothing heard)'};save();render()},sc.id+'-lv'+k);return}
  if(a==='lvshow'){s.lv[b.dataset.k]={score:null,said:''};save();render();return}
- if(a==='finish'){s.done=true;s.end=Date.now();S.days[dkey()]=true;S.sessions++;(S.hist=S.hist||[]).push({d:dkey(),s:s.scene});if(S.hist.length>400)S.hist=S.hist.slice(-400);if(SCENES[S.next%SCENES.length].id===s.scene)S.next++;save();render();return}
+ if(a==='finish'){s.done=true;s.end=Date.now();S.days[dkey()]=true;S.sessions++;(S.hist=S.hist||[]).push({d:dkey(),s:s.scene});if(S.hist.length>400)S.hist=S.hist.slice(-400);save();render();return}
  if(a==='again'){S.today=Object.assign(newSession(),{scene:s.scene,warm:[],step:1});save();render();return}
  if(a==='pick'){const sc2=SCENES[+b.dataset.i];const prev=S.today&&S.today.date===dkey()?S.today:null;S.today=Object.assign(newSession(),{scene:sc2.id});if(prev&&prev.wi>=prev.warm.length){S.today.warm=[];S.today.step=1}
   ui={reveal:false,result:null};save();location.hash='#today';render();return}
