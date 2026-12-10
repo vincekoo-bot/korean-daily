@@ -311,10 +311,14 @@ function phraseCard(p,label,count){
  '<div class="row">'+(shown?'':'<button class="b3" data-act="reveal">Show Korean</button>')+'<button class="b2 play" data-act="say" data-t="'+esc(p.ko)+'">'+SPK+'Hear it</button>'+mineBtn(p.id)+'<button class="b3" data-act="say" data-slow="1" data-t="'+esc(p.ko)+'">Slow</button></div>'+
  (shown?'<div class="rate"><button class="r1" data-act="rate" data-r="1">Came easily<small>see it later</small></button><button class="r2" data-act="rate" data-r="2">Took effort<small>again tomorrow</small></button><button class="r3" data-act="rate" data-r="3">Blanked<small>start over</small></button></div>':'')+'</div>'}
 function rail(step){const n=['Warm-up','Today\'s scene','One why','Level switch'];return '<div class="rail">'+n.map((x,i)=>'<div class="'+(i<step?'done':i===step?'on':'')+'">'+(i+1)+'. '+x+'</div>').join('')+'</div>'}
+function seq(s,sc){const a=[];for(let i=0;i<s.warm.length;i++)a.push({step:0,wi:i});for(let i=0;i<sc.lines.length;i++)a.push({step:1,i});a.push({step:2});a.push({step:3});return a}
+function seqIdx(s,a){return a.findIndex(p=>p.step===s.step&&(p.step!==0||p.wi===s.wi)&&(p.step!==1||p.i===s.i))}
+function goSeq(d){const s=session();const sc=SCENES.find(x=>x.id===s.scene);const a=seq(s,sc);const k=seqIdx(s,a)+d;if(k<0||k>=a.length)return;const p=a[k];s.step=p.step;if(p.step===0)s.wi=p.wi;else s.wi=s.warm.length;if(p.step===1)s.i=p.i;if(p.step>1)s.i=sc.lines.length;ui={reveal:false,result:null};save();render();window.scrollTo({top:0})}
+function navRow(s,sc){const a=seq(s,sc);const k=seqIdx(s,a);return '<div class="row" style="justify-content:space-between;margin:0 0 12px"><button class="b3" data-act="prev"'+(k<=0?' disabled style="opacity:.4"':'')+'>‹ Back</button><span class="hint" style="align-self:center">'+(k+1)+' of '+a.length+'</span><button class="b3" data-act="fwd"'+(k>=a.length-1?' disabled style="opacity:.4"':'')+'>Next ›</button></div>'}
 function vToday(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);
  if(s.done)return vDone(s,sc);
  if(s.step===0&&s.wi>=s.warm.length){s.step=1}
- let h=rail(s.step)+'<div class="meta"><span><b>'+esc(sc.title)+'</b> · '+esc(sc.kt)+' · <span class="tag">'+esc(sc.track)+'</span></span><span class="timer">about 15 min</span></div>';
+ let h=rail(s.step)+'<div class="meta"><span><b>'+esc(sc.title)+'</b> · '+esc(sc.kt)+' · <span class="tag">'+esc(sc.track)+'</span></span><span class="timer">about 15 min</span></div>'+navRow(s,sc);
  if(s.step===0){const p=phrase(s.warm[s.wi]);if(!p){s.wi++;return vToday()}h+=phraseCard(p,'Warm-up from '+esc(p.src),(s.wi+1)+' of '+s.warm.length)+'<p class="hint">Warm-up is capped at '+CAP+'. Anything else waits its turn, so it never piles up.</p>'}
  else if(s.step===1){const l=sc.lines[s.i];h+=phraseCard({id:sc.id+'-'+s.i,en:l[0],ko:l[1],pr:l[2],ctx:sc.who},'Today\'s scene',(s.i+1)+' of '+sc.lines.length)}
  else if(s.step===2){h+='<div class="card why"><span class="tag">One why</span><h2>'+esc(sc.why.t)+'</h2><p>'+esc(sc.why.b)+'</p><div class="ex">'+sc.why.ex.map(e=>'<div><button class="b2" data-act="say" data-t="'+esc(e[0])+'" aria-label="Hear">'+SPK+'</button><span><span class="k">'+esc(e[0])+'</span><br><span class="e">'+esc(e[1])+'</span></span></div>').join('')+'</div><div class="row"><button class="b1" data-act="next">Got it</button></div></div>'}
@@ -358,6 +362,8 @@ function onSaid(said){const p=curPhrase();if(!p)return;ui.result=check(p.ko,said
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='FORM')return;const a=b.dataset.act;const s=session();const sc=SCENES.find(x=>x.id===s.scene);
  if(a==='mic'){const p=curPhrase();startMic(p.id,p.ko,onSaid);return}
  if(a==='say'){say(b.dataset.t,!!b.dataset.slow);return}
+ if(a==='prev'){goSeq(-1);return}
+ if(a==='fwd'){goSeq(1);return}
  if(a==='mine'){playMine(b.dataset.id);return}
  if(a==='reveal'){ui.reveal=true;render();return}
  if(a==='rate'){const r=+b.dataset.r;const p=curPhrase();rateCard(p.id,r);s.stats[r===1?'easy':r===2?'effort':'blank']++;ui={reveal:false,result:null};
