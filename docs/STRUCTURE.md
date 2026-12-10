@@ -9,6 +9,9 @@ The app starts as a personal web app. The long-term goal is an App Store app for
 | `index.html` | The app: UI, daily session flow, speech check, recordings, review scheduling, local progress. |
 | `content.js` | All lesson content as data (`window.KD_CONTENT`). Add lessons here, not in the app code. |
 | `docs/STRUCTURE.md` | This file. |
+| `changelog.js` | Version history as data (`window.KD_CHANGELOG`). The top entry is the app version and feeds "What's new". |
+| `feedback.js` | Feedback button, on-device usage log, Thursday send, version and "What's new". See `docs/ROADMAP.md`. |
+| `docs/ROADMAP.md` | Feedback loop, backlog and decisions. |
 
 ## Content model (`content.js`)
 

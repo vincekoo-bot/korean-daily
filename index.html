@@ -108,6 +108,8 @@ form.add input{min-height:44px;border:1px solid var(--line);border-radius:12px;p
 </div></header>
 <main id="app"><p>Loading your practice…</p></main>
 <script src="content.js"></script>
+<script src="changelog.js"></script>
+<script src="feedback.js"></script>
 <script>
 {
 // ---------- CONTENT ----------
@@ -121,6 +123,7 @@ const CAP=6, IV=[1,2,4,7,14,30,60];
 const KEY='kspeak.v1';
 const blank=()=>({v:1,t:0,sessions:0,next:0,days:{},cards:{},stuck:[],hist:[],snd:{},today:null});
 let S=blank();
+const LOG=(t,d)=>{try{window.KD_LOG&&window.KD_LOG(t,d)}catch(e){}};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S=Object.assign(blank(),j)}catch(e){}
 const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
@@ -211,7 +214,8 @@ function rateCard(id,r){const c=S.cards[id]||{b:0,due:dkey(),n:0};c.n++;
 function lastDone(){const m={};(S.hist||[]).forEach(x=>{m[x.s]=x.d});return m}
 function nextScene(){const m=lastDone();const id=ORDER.find(i=>!m[i])||ORDER.slice().sort((a,b)=>m[a]<m[b]?-1:m[a]>m[b]?1:0)[0];return SCENES.find(s=>s.id===id)||SCENES[0]}
 function newSession(){const sc=nextScene();return {date:dkey(),scene:sc.id,step:0,i:0,warm:dueList(),wi:0,lv:{},start:Date.now(),done:false,stats:{easy:0,effort:0,blank:0}}}
-function session(){if(!S.today||S.today.date!==dkey())S.today=newSession();return S.today}
+function session(){if(!S.today||S.today.date!==dkey()){S.today=newSession();LOG('start',{lesson:S.today.scene,warm:S.today.warm.length})}return S.today}
+window.KD_CTX=()=>{const s=session();const p=view()==='today'&&!s.done?curPhrase():null;return {view:view(),lesson:view()==='today'?s.scene:null,step:s.step,phrase:p&&p.id}};
 // ---------- RENDER ----------
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=document.getElementById('app');
@@ -290,7 +294,7 @@ function vWords(){return '<h2 class="sec">Words I couldn\'t remember</h2><p clas
  (w.ko?'<button class="b2" data-act="say" data-t="'+esc(w.ko)+'" aria-label="Hear">'+SPK+'</button>':'<button class="b2" data-act="addko" data-id="'+w.id+'">Add Korean</button>')+'<button class="b3" data-act="delw" data-id="'+w.id+'" aria-label="Remove">✕</button></div>').join(''):'<p class="ctx">Nothing yet. The next time you reach for a word and it isn\'t there, put it here.</p>')+'</div>'}
 // ---------- EVENTS ----------
 function curPhrase(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);if(s.step===0)return phrase(s.warm[s.wi]);if(s.step===1){const l=sc.lines[s.i];return {id:sc.id+'-'+s.i,ko:l[1]}}return null}
-function onSaid(said){const p=curPhrase();if(!p)return;ui.result=check(p.ko,said)||{score:0,html:'',hasH:false,said:said||'(nothing)'};if(!said)ui.result={hasH:false,said:'(nothing heard)'};save();render()}
+function onSaid(said){const p=curPhrase();if(!p)return;ui.result=check(p.ko,said)||{score:0,html:'',hasH:false,said:said||'(nothing)'};if(!said)ui.result={hasH:false,said:'(nothing heard)'};LOG('say',{id:p.id,score:said&&ui.result.hasH?ui.result.score:null,heard:!!said});save();render()}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='FORM')return;const a=b.dataset.act;const s=session();const sc=SCENES.find(x=>x.id===s.scene);
  if(a==='mic'){const p=curPhrase();startMic(p.id,p.ko,onSaid);return}
  if(a==='say'){say(b.dataset.t,!!b.dataset.slow);return}
@@ -298,14 +302,14 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  if(a==='fwd'){goSeq(1);return}
  if(a==='mine'){playMine(b.dataset.id);return}
  if(a==='reveal'){ui.reveal=true;render();return}
- if(a==='rate'){const r=+b.dataset.r;const p=curPhrase();rateCard(p.id,r);s.stats[r===1?'easy':r===2?'effort':'blank']++;ui={reveal:false,result:null};
+ if(a==='rate'){const r=+b.dataset.r;const p=curPhrase();rateCard(p.id,r);LOG('rate',{id:p.id,r,step:s.step,lesson:s.scene});s.stats[r===1?'easy':r===2?'effort':'blank']++;ui={reveal:false,result:null};
   if(s.step===0)s.wi++;else{s.i++;if(s.i>=sc.lines.length)s.step=2}save();render();window.scrollTo({top:0});return}
  if(a==='next'){s.step=3;save();render();window.scrollTo({top:0});return}
- if(a==='lvmic'){const k=b.dataset.k;startMic('lv'+k,sc.lvl[k],(said)=>{const r=check(sc.lvl[k],said);s.lv[k]=r?{score:r.hasH?r.score:null,html:r.hasH?r.html:'',said}:{score:null,said:'(nothing heard)'};save();render()},sc.id+'-lv'+k);return}
+ if(a==='lvmic'){const k=b.dataset.k;startMic('lv'+k,sc.lvl[k],(said)=>{const r=check(sc.lvl[k],said);s.lv[k]=r?{score:r.hasH?r.score:null,html:r.hasH?r.html:'',said}:{score:null,said:'(nothing heard)'};LOG('say',{id:sc.id+'-lv'+k,score:s.lv[k].score,heard:!!said});save();render()},sc.id+'-lv'+k);return}
  if(a==='lvshow'){s.lv[b.dataset.k]={score:null,said:''};save();render();return}
- if(a==='finish'){s.done=true;s.end=Date.now();S.days[dkey()]=true;S.sessions++;(S.hist=S.hist||[]).push({d:dkey(),s:s.scene});if(S.hist.length>400)S.hist=S.hist.slice(-400);save();render();return}
- if(a==='again'){S.today=Object.assign(newSession(),{scene:s.scene,warm:[],step:1});save();render();return}
- if(a==='pick'){const sc2=SCENES[+b.dataset.i];const prev=S.today&&S.today.date===dkey()?S.today:null;S.today=Object.assign(newSession(),{scene:sc2.id});if(prev&&prev.wi>=prev.warm.length){S.today.warm=[];S.today.step=1}
+ if(a==='finish'){s.done=true;s.end=Date.now();S.days[dkey()]=true;S.sessions++;(S.hist=S.hist||[]).push({d:dkey(),s:s.scene});if(S.hist.length>400)S.hist=S.hist.slice(-400);LOG('finish',{lesson:s.scene,mins:Math.max(1,Math.round((s.end-s.start)/60000)),stats:s.stats,warm:s.warm.length,snd:S.snd});save();render();return}
+ if(a==='again'){LOG('again',{lesson:s.scene});S.today=Object.assign(newSession(),{scene:s.scene,warm:[],step:1});save();render();return}
+ if(a==='pick'){const sc2=SCENES[+b.dataset.i];LOG('pick',{lesson:sc2.id,rec:nextScene().id});const prev=S.today&&S.today.date===dkey()?S.today:null;S.today=Object.assign(newSession(),{scene:sc2.id});if(prev&&prev.wi>=prev.warm.length){S.today.warm=[];S.today.step=1}
   ui={reveal:false,result:null};save();location.hash='#today';render();return}
  if(a==='drill'){const id=b.dataset.mic,w=b.dataset.w,k=id.split('-')[1];startMic(id,w,said=>{const r=check(w,said);ui.drill=ui.drill||{};ui.drill[id]=!!(r&&r.score===100);save();render();const el=document.getElementById('heard-d-'+k);if(el)el.textContent=said?'Heard: '+said:'Nothing heard. Try again.'});return}
  if(a==='delw'){const id=b.dataset.id;S.stuck=S.stuck.filter(w=>w.id!==id);delete S.cards[id];save();render();return}
@@ -314,7 +318,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
 app.addEventListener('change',e=>{if(e.target.id==='vsel'){try{localStorage.setItem(VKEY,e.target.value)}catch(x){}say('안녕하세요, 만나서 반가워요.')}});
 app.addEventListener('submit',e=>{e.preventDefault();const f=e.target;const a=f.dataset.act;
  if(a==='type'){onSaid(f.querySelector('input').value.trim())}
- if(a==='addw'){const en=f.querySelector('#wen').value.trim(),ko=f.querySelector('#wko').value.trim();if(!en)return;const id='w'+Date.now();S.stuck.push({id,en,ko,t:dkey()});if(ko)S.cards[id]={b:0,due:dkey(),n:0};save();render()}
+ if(a==='addw'){const en=f.querySelector('#wen').value.trim(),ko=f.querySelector('#wko').value.trim();if(!en)return;const id='w'+Date.now();S.stuck.push({id,en,ko,t:dkey()});LOG('word',{en,ko});if(ko)S.cards[id]={b:0,due:dkey(),n:0};save();render()}
  if(a==='setko'){const w=S.stuck.find(w=>w.id===f.dataset.id);const ko=f.querySelector('input').value.trim();if(w&&ko){w.ko=ko;S.cards[w.id]={b:0,due:dkey(),n:0};save()}render()}
 });
 window.addEventListener('hashchange',()=>{ui={reveal:false,result:null};render()});
