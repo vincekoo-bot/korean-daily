@@ -227,8 +227,16 @@ function stopMic(silent){const l=live;if(!l)return;live=null;
  markMics();if(!silent){const said=(finals+' '+partial).trim();l.cb(said)}}
 function markMics(){document.querySelectorAll('[data-mic]').forEach(b=>b.classList.toggle('live',!!live&&b.dataset.mic===live.id))}
 function say(text,slow){if(synthOK)synth(text,slow)}
+const VKEY='kspeak.voice';
+function koVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(e){return []}}
+function vScore(v){const n=v.name;return (/premium|프리미엄/i.test(n)?6:0)+(/enhanced|향상|고급/i.test(n)?4:0)+(/google/i.test(n)?3:0)+(/natural|neural|online/i.test(n)?3:0)+(/yuna|유나/i.test(n)?1:0)-(/compact|eloquence|grandma|grandpa|rocko|shelley|sandy|reed|flo|eddy/i.test(n)?5:0)}
+function bestVoice(){const vs=koVoices();let saved=null;try{saved=localStorage.getItem(VKEY)}catch(e){}const s=vs.find(v=>v.name===saved);if(s)return s;return vs.sort((a,b)=>vScore(b)-vScore(a))[0]||null}
+function voiceRow(){const vs=koVoices();if(!vs.length)return '';const cur=bestVoice();
+ return '<div class="note" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="vsel"><b>Voice</b></label><select id="vsel" style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-size:16px;max-width:100%">'+
+ vs.sort((a,b)=>vScore(b)-vScore(a)).map(v=>'<option'+(cur&&v.name===cur.name?' selected':'')+'>'+esc(v.name)+'</option>').join('')+'</select><button class="b3" data-act="say" data-t="안녕하세요, 만나서 반가워요.">Test</button>'+
+ (vs.some(v=>/premium|enhanced|프리미엄|향상|고급/i.test(v.name))?'':'<span style="flex-basis:100%">For a natural voice on iPhone or iPad: Settings → Accessibility → Spoken Content → Voices → Korean → download <b>Yuna (Premium)</b>, then reopen this app.</span>')+'</div>'}
 function synth(text,slow){try{if(player)player.pause();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=slow?0.7:0.95;
- const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+ const v=bestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 // ---------- RECORDINGS (this device, latest take per phrase) ----------
 const REC_MAX=60;let recIds=new Map(),recBlobs=new Map(),idb=null,player=null,recUrl=null;
 function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('kspeak-rec',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
@@ -285,7 +293,7 @@ function render(){
  const v=view();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  let st='';for(let i=13;i>=0;i--){const k=addDays(-i);st+='<i class="'+(S.days[k]?'on ':'')+(i===0?'today':'')+'" title="'+k+'"></i>'}
  const cur=streakCount();document.getElementById('streak').innerHTML=st+'<span style="margin-left:6px">'+cur+' day'+(cur===1?'':'s')+'</span>';
- app.innerHTML=v==='scenes'?vScenes():v==='sounds'?vSounds():v==='words'?vWords():vToday()}
+ app.innerHTML=(v==='scenes'?vScenes():v==='sounds'?vSounds():v==='words'?vWords():vToday())+voiceRow()}
 function streakCount(){let n=0,i=S.days[dkey()]?0:1;while(S.days[addDays(-i)]){n++;i++}return n}
 function micBlock(id,hint){
  const r=ui.result;
@@ -365,13 +373,14 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  if(a==='delw'){const id=b.dataset.id;S.stuck=S.stuck.filter(w=>w.id!==id);delete S.cards[id];save();render();return}
  if(a==='addko'){const w=S.stuck.find(w=>w.id===b.dataset.id);const it=b.closest('.it');it.innerHTML='<form class="type" data-act="setko" data-id="'+w.id+'" style="flex:1;margin:0"><input lang="ko" placeholder="Korean for '+esc(w.en)+'" aria-label="Korean"><button class="b1">Save</button></form>';it.querySelector('input').focus();return}
 });
+app.addEventListener('change',e=>{if(e.target.id==='vsel'){try{localStorage.setItem(VKEY,e.target.value)}catch(x){}say('안녕하세요, 만나서 반가워요.')}});
 app.addEventListener('submit',e=>{e.preventDefault();const f=e.target;const a=f.dataset.act;
  if(a==='type'){onSaid(f.querySelector('input').value.trim())}
  if(a==='addw'){const en=f.querySelector('#wen').value.trim(),ko=f.querySelector('#wko').value.trim();if(!en)return;const id='w'+Date.now();S.stuck.push({id,en,ko,t:dkey()});if(ko)S.cards[id]={b:0,due:dkey(),n:0};save();render()}
  if(a==='setko'){const w=S.stuck.find(w=>w.id===f.dataset.id);const ko=f.querySelector('input').value.trim();if(w&&ko){w.ko=ko;S.cards[w.id]={b:0,due:dkey(),n:0};save()}render()}
 });
 window.addEventListener('hashchange',()=>{ui={reveal:false,result:null};render()});
-if(synthOK){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}}
+if(synthOK){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>render()}catch(e){}}
 render();
 }
 </script>
