@@ -11,6 +11,7 @@ The app starts as a personal web app. The long-term goal is an App Store app for
 | `docs/STRUCTURE.md` | This file. |
 | `changelog.js` | Version history as data (`window.KD_CHANGELOG`). The top entry is the app version and feeds "What's new". |
 | `feedback.js` | Feedback button, on-device usage log, Thursday send, version and "What's new". See `docs/ROADMAP.md`. |
+| `sync.js` | Supabase sign-in and sync: merges progress across devices and uploads events and feedback. `vendor/supabase.js` is the client library, kept in the repo so the app has no CDN dependency. |
 | `docs/ROADMAP.md` | Feedback loop, backlog and decisions. |
 
 ## Content model (`content.js`)

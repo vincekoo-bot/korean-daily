@@ -1,6 +1,11 @@
 // What's new, as data. The newest entry comes first, and its `v` is the app version.
 // Ship a user-visible change: add an entry at the top, using the next version number.
 window.KD_CHANGELOG = [
+  { v: '1.5', date: '2026-12-10', items: [
+    'Sign in with your email to sync. Your progress stays the same on your computer and iPad.',
+    'Feedback and practice data now reach the Thursday review on their own. No weekly send needed.',
+    'Voice recordings stay on your device and are never uploaded.'
+  ]},
   { v: '1.4', date: '2026-12-10', items: [
     'Feedback button on every screen. Tap it when a phrase feels wrong, too hard, too easy, or when you have an idea.',
     'The app now keeps a private log on this device of what you practice, blank on and score low on.',

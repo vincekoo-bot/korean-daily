@@ -1,12 +1,10 @@
 // Feedback, usage log, version and "What's new".
 // Kept apart from index.html so lesson/app work and product-loop work don't collide.
 //
-// Data stays on this device (localStorage) until the learner taps Send. Send opens a
-// prefilled GitHub issue in a PRIVATE feedback repo, which the Thursday review reads.
-// Scale path: when accounts and sync exist, flush the same event records to the server
-// instead of (or as well as) the issue. Event shape: {t, type, av, ...fields}.
+// Events and feedback are written to localStorage first (works offline), then sync.js
+// uploads them to the learner's account when signed in. Event shape: {t, type, av, ...fields}.
+// Signed out, the footer offers "Copy my notes" as a manual fallback.
 (function () {
-  const REPO = 'vincekoo-bot/korean-daily-feedback';
   const LOG_KEY = 'kd.events.v1', FB_KEY = 'kd.feedback.v1', META_KEY = 'kd.meta.v1';
   const MAX_EVENTS = 4000, MAX_AGE_DAYS = 120, DAY = 864e5;
   const CL = window.KD_CHANGELOG || [];
@@ -92,8 +90,8 @@
     const m = modal('<h2>Feedback</h2><p>About: ' + esc(ctxLabel(c)) + '</p>' +
       '<div class="kd-chips">' + KINDS.map(([k, n]) => '<button data-k="' + k + '">' + esc(n) + '</button>').join('') + '</div>' +
       '<textarea id="kd-note" placeholder="Optional: what happened, or what you\'d want instead"></textarea>' +
-      '<p>Saved on this device and sent with your Thursday notes. Use "Send now" for anything urgent.</p>' +
-      '<div class="kd-row"><button class="kd-btn" data-kd="save">Save</button><button class="kd-btn2" data-kd="now">Save and send now</button><button class="kd-btn2" data-kd="close">Cancel</button></div>');
+      '<p>' + (signedIn() ? 'Saved and synced to your account for the Thursday review.' : 'Saved on this device. Sign in (bottom of the page) so it reaches the Thursday review.') + '</p>' +
+      '<div class="kd-row"><button class="kd-btn" data-kd="save">Save</button><button class="kd-btn2" data-kd="close">Cancel</button></div>');
     m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { kind = b.dataset.k; m.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b)) });
     const keep = () => {
       const note = m.querySelector('#kd-note').value.trim();
@@ -102,8 +100,7 @@
       const all = read(FB_KEY, []); all.push(fb); write(FB_KEY, all.slice(-300));
       log('feedback', { kind: fb.kind, lesson: c.lesson, phrase: c.phrase }); return fb;
     };
-    m.querySelector('[data-kd=save]').onclick = () => { if (keep()) { m.remove(); toast('Saved. Thanks!'); refreshBanner() } };
-    m.querySelector('[data-kd=now]').onclick = () => { const fb = keep(); if (!fb) return; m.remove(); sendIssue('Feedback: ' + (KINDS.find(k => k[0] === fb.kind) || [0, fb.kind])[1], fbLines([fb]).join('\n') + footer(), 'feedback'); fb.sent = true; markFbSent([fb.t]) };
+    m.querySelector('[data-kd=save]').onclick = () => { if (keep()) { m.remove(); toast('Saved. Thanks!'); refreshBanner(); if (window.KD_SYNC && KD_SYNC.dirty) KD_SYNC.dirty() } };
   }
   function markFbSent(ts) { const all = read(FB_KEY, []); all.forEach(f => { if (!ts || ts.includes(f.t)) f.sent = true }); write(FB_KEY, all) }
   function fbLines(list) {
@@ -157,19 +154,25 @@
     if (encodeURIComponent(body).length > 7000) { while (encodeURIComponent(body).length > 7000) body = body.slice(0, -200); body += '\n…(trimmed)' + footer() }
     return { body, count: ev.length + fb.length, fb };
   }
-  function sendIssue(title, body, label) {
-    const url = 'https://github.com/' + REPO + '/issues/new?labels=' + encodeURIComponent(label) + '&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-    window.open(url, '_blank', 'noopener');
-  }
   function openSend() {
     const sm = summary();
-    const m = modal('<h2>Send this week to Claude</h2><p>This opens GitHub with your notes and a usage summary filled in. Tap <b>Submit</b> there. It goes to a private repo that only you can see, and the Thursday review reads it.</p>' +
+    const m = modal('<h2>My notes this week</h2><p>' + (signedIn() ? 'You\'re signed in, so this already syncs to the Thursday review on its own. Copy it only if you want to paste it somewhere.' : 'You\'re signed out, so this is only on this device. Sign in to sync it, or copy it and paste it in the project chat.') + '</p>' +
       '<div class="kd-pre">' + esc(sm.body) + '</div>' +
-      '<div class="kd-row"><button class="kd-btn" data-kd="go">Open GitHub and send</button><button class="kd-btn2" data-kd="copy">Copy text instead</button><button class="kd-btn2" data-kd="close">Not now</button></div>' +
-      '<p>Not signed in to GitHub on this device? Copy the text and paste it in the project chat.</p>');
-    const done = () => { meta.lastSent = Date.now(); write(META_KEY, meta); markFbSent(sm.fb.map(f => f.t)); log('sent', { n: sm.count }); refreshBanner() };
-    m.querySelector('[data-kd=go]').onclick = () => { sendIssue('Weekly notes ' + new Date().toISOString().slice(0, 10), sm.body, 'weekly-report'); done(); m.remove() };
-    m.querySelector('[data-kd=copy]').onclick = async () => { try { await navigator.clipboard.writeText(sm.body); toast('Copied') } catch (e) { toast('Copy failed. Select the text above.') ; return } done(); m.remove() };
+      '<div class="kd-row"><button class="kd-btn" data-kd="copy">Copy text</button><button class="kd-btn2" data-kd="close">Close</button></div>');
+    m.querySelector('[data-kd=copy]').onclick = async () => { try { await navigator.clipboard.writeText(sm.body); toast('Copied') } catch (e) { toast('Copy failed. Select the text above.'); return } if (!signedIn()) { meta.lastSent = Date.now(); write(META_KEY, meta); markFbSent(sm.fb.map(f => f.t)); log('sent', { n: sm.count }) } m.remove(); refreshBanner() };
+  }
+  const signedIn = () => !!(window.KD_SYNC && KD_SYNC.user);
+
+  // ---------- account ----------
+  function openSignIn() {
+    const S = window.KD_SYNC;
+    if (!S || !S.client) { toast("Can't reach the sync service right now. Your practice is still saved on this device."); return }
+    const m = modal('<h2>Sign in to sync</h2><p>Keeps your progress the same on your computer and iPad, and sends feedback and practice data to the Thursday review. Recordings stay on your device.</p>' +
+      '<div id="kd-s1"><input id="kd-email" type="email" autocomplete="email" placeholder="you@example.com" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)"><div class="kd-row"><button class="kd-btn" data-kd="code">Email me a sign-in code</button><button class="kd-btn2" data-kd="close">Cancel</button></div></div>' +
+      '<div id="kd-s2" hidden><p>Check your email. Type the code here, or tap the link in the email on this device.</p><input id="kd-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Code" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:20px;letter-spacing:.2em"><div class="kd-row"><button class="kd-btn" data-kd="verify">Sign in</button><button class="kd-btn2" data-kd="close">Cancel</button></div></div>');
+    let email = '';
+    m.querySelector('[data-kd=code]').onclick = async (e) => { email = m.querySelector('#kd-email').value.trim(); if (!/.+@.+\..+/.test(email)) { toast('Enter your email'); return } e.target.disabled = true; try { await S.sendCode(email); m.querySelector('#kd-s1').hidden = true; m.querySelector('#kd-s2').hidden = false; m.querySelector('#kd-code').focus() } catch (x) { toast('Could not send: ' + (x.message || x)); e.target.disabled = false } };
+    m.querySelector('[data-kd=verify]').onclick = async (e) => { const code = m.querySelector('#kd-code').value.replace(/\s/g, ''); e.target.disabled = true; try { await S.verify(email, code); m.remove(); toast('Signed in. Syncing…') } catch (x) { toast('That code didn\'t work: ' + (x.message || x)); e.target.disabled = false } };
   }
 
   // ---------- what's new ----------
@@ -187,10 +190,9 @@
     if (meta.seen !== VERSION && CL[0]) {
       h += '<div><div class="grow"><b>New in v' + esc(VERSION) + '</b><ul>' + CL[0].items.slice(0, 3).map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></div><button class="kd-btn2" data-kd="news">See all</button><button class="kd-btn2" data-kd="seen" aria-label="Dismiss">Got it</button></div>';
     }
-    const p = pending(); const has = p.fb.length || p.ev.some(e => e.type === 'finish');
-    const thu = new Date().getDay() === 4, stale = meta.lastSent && Date.now() - meta.lastSent > 7 * DAY;
-    if (has && (thu || stale)) {
-      h += '<div style="margin-top:8px"><div class="grow"><b>Thursday review</b><br><span style="font-size:14px;color:var(--soft)">Send this week\'s notes' + (p.fb.length ? ' (' + p.fb.length + ' feedback)' : '') + ' so Claude can plan what to improve next.</span></div><button class="kd-btn" data-kd="send">Send to Claude</button></div>';
+    const S = window.KD_SYNC;
+    if (S && S.client && S.ready && !S.user && !meta.hideSignIn) {
+      h += '<div style="margin-top:8px"><div class="grow"><b>Sync your progress</b><br><span style="font-size:14px;color:var(--soft)">Sign in once to keep your computer and iPad in step and send feedback to the Thursday review.</span></div><button class="kd-btn" data-kd="signin">Sign in</button><button class="kd-btn2" data-kd="later">Later</button></div>';
     }
     banner.innerHTML = h;
   }
@@ -198,15 +200,24 @@
     const k = e.target.closest('[data-kd]'); if (!k) return;
     if (k.dataset.kd === 'news') openNews();
     if (k.dataset.kd === 'seen') { meta.seen = VERSION; write(META_KEY, meta); refreshBanner() }
-    if (k.dataset.kd === 'send') openSend();
+    if (k.dataset.kd === 'signin') openSignIn();
+    if (k.dataset.kd === 'later') { meta.hideSignIn = true; write(META_KEY, meta); refreshBanner() }
   });
   const foot = document.createElement('div'); foot.className = 'kd-foot';
-  foot.innerHTML = '<span>v' + esc(VERSION) + '</span><button data-kd="news">What\'s new</button><button data-kd="send">Send notes to Claude</button>';
-  foot.addEventListener('click', e => { const k = e.target.closest('[data-kd]'); if (!k) return; k.dataset.kd === 'news' ? openNews() : openSend() });
+  function renderFoot() {
+    const S = window.KD_SYNC; let acct = '';
+    if (S && S.user) acct = '<span>' + (S.status === 'synced' ? 'Synced' : S.status === 'syncing' ? 'Syncing…' : S.status === 'offline' ? 'Offline, will sync later' : S.status === 'error' ? 'Sync problem, will retry' : '') + ' · ' + esc(S.user.email || '') + '</span><button data-kd="out">Sign out</button>';
+    else if (S && S.client) acct = '<button data-kd="signin">Sign in to sync</button>';
+    foot.innerHTML = '<span>v' + esc(VERSION) + '</span><button data-kd="news">What\'s new</button><button data-kd="send">My notes</button>' + acct;
+  }
+  foot.addEventListener('click', e => { const k = e.target.closest('[data-kd]'); if (!k) return; const a = k.dataset.kd;
+    if (a === 'news') openNews(); if (a === 'send') openSend(); if (a === 'signin') openSignIn(); if (a === 'out' && window.KD_SYNC) KD_SYNC.signOut() });
+  renderFoot();
   main.parentNode.insertBefore(foot, main.nextSibling);
   const fab = document.createElement('button'); fab.className = 'kd-fab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Give feedback');
   fab.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Feedback';
   fab.onclick = openFeedback; document.body.appendChild(fab);
   refreshBanner();
+  window.addEventListener('load', () => { if (window.KD_SYNC && KD_SYNC.on) KD_SYNC.on(() => { renderFoot(); refreshBanner() }) });
   window.KD_FEEDBACK = { open: openFeedback, send: openSend, news: openNews, summary };
 })();

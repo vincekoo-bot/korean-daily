@@ -110,6 +110,8 @@ form.add input{min-height:44px;border:1px solid var(--line);border-radius:12px;p
 <script src="content.js"></script>
 <script src="changelog.js"></script>
 <script src="feedback.js"></script>
+<script src="vendor/supabase.js"></script><!-- supabase-js 2.120.0 -->
+<script src="sync.js"></script>
 <script>
 {
 // ---------- CONTENT ----------
@@ -128,7 +130,7 @@ try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S=Object
 const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
 let db=null,uid=null,docRef=null,saving=false,pending=false,dbReady=false;
-function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushDb()}
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushDb();try{window.KD_SYNC&&window.KD_SYNC.dirty&&window.KD_SYNC.dirty()}catch(e){}}
 async function pushDb(){if(!docRef||!dbReady)return;if(saving){pending=true;return}saving=true;
  try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){}saving=false;if(pending){pending=false;pushDb()}}
 // Progress is saved in this browser (localStorage).
