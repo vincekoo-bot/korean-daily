@@ -201,7 +201,7 @@ function check(target,said,doTally=true){const t=norm(target),h=norm(said);if(!h
  return {score,html,hasH,said}}
 const scoreTag=s=>'<span class="score" style="background:'+(s>=90?'var(--jade)':s>=70?'var(--amber)':'var(--red)')+'">'+s+'%</span>'+(s>=90?'Clear':s>=70?'Close':'Try again');
 // ---------- REVIEW ----------
-function phrase(id){const m=/^(s\d+)-(\d)$/.exec(id);if(m){const sc=SCENES.find(s=>s.id===m[1]);const l=sc&&sc.lines[+m[2]];if(l)return {id,en:l[0],ko:l[1],pr:l[2],ctx:sc.who,src:sc.title}}
+function phrase(id){const m=/^([a-z]+\d+)-(\d)$/.exec(id);if(m){const sc=SCENES.find(s=>s.id===m[1]);const l=sc&&sc.lines[+m[2]];if(l)return {id,en:l[0],ko:l[1],pr:l[2],ctx:sc.who,src:sc.title}}
  const w=S.stuck.find(w=>w.id===id);if(w&&w.ko)return {id,en:w.en,ko:w.ko,ctx:'From your "couldn\'t remember" list',src:'My words'};return null}
 function dueList(){const today=dkey();return Object.entries(S.cards).filter(([id,c])=>c.due<=today&&phrase(id)).sort((a,b)=>a[1].due<b[1].due?-1:a[1].due>b[1].due?1:a[1].b-b[1].b).slice(0,CAP).map(([id])=>id)}
 function rateCard(id,r){const c=S.cards[id]||{b:0,due:dkey(),n:0};c.n++;
