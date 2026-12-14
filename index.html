@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily Korean speaking</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="매일 한국어"><meta name="theme-color" content="#1d2a6b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="A daily 15-minute Korean speaking practice app for heritage learners. You say real-life phrases out loud, the app checks what it heard against the target Korean, and you rate how easily the words came. It includes a capped daily warm-up, one grammar why per day, speech-level switching from casual to business, a pronunciation tracker with minimal-pair drills, a list of words you could not remember, and a lesson list showing when each lesson was done so any can be redone. The mic records your voice so you can play your latest take next to the correct audio. Similar to a speaking-focused language tutor or recall trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;800&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -33,6 +34,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
 nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:700;font-size:15px;opacity:.75;white-space:nowrap;flex:none}
 nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+nav a.hm{display:inline-flex;align-items:center;gap:6px}.home-link{color:inherit;text-decoration:none}
+.card.hero{background:var(--ind);color:#fff;border:0}.hero .ctx{color:rgba(255,255,255,.8)}.hero .tag{background:rgba(255,255,255,.16);color:#fff}.hero h2{font-size:clamp(26px,6vw,34px);margin:10px 0 4px}
+.hero .go{background:var(--red);color:#fff;min-height:54px;font-size:17px;padding:0 24px;text-decoration:none;display:inline-flex;align-items:center;border-radius:12px;font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.tile{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}.tile b{display:block;font-size:17px}.tile span{font-size:13px;color:var(--soft)}.tile .big{font-size:34px;margin:4px 0}
+.acct{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}.acct .grow{flex:1;min-width:200px}
 main{max-width:760px;margin:0 auto;padding:18px max(4vw,14px) 60px}
 .rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
 .rail div{font-size:12px;color:var(--soft);border-top:4px solid var(--line);padding-top:6px;line-height:1.25}
@@ -96,6 +102,9 @@ form.add input{min-height:44px;border:1px solid var(--line);border-radius:12px;p
 .stats div{background:var(--ind2);border-radius:14px;padding:12px}.stats small{display:block;color:var(--soft);font-size:13px}
 .rec{margin-top:14px;padding:12px;border-radius:14px;background:var(--ind2)}.rec .row{margin-top:8px}.rec h4{margin:0;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.rec h4 span{font-weight:400;color:var(--soft)}
 .recb{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer}.recb input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.fix{margin-top:14px;border-left:4px solid var(--red);padding:2px 0 2px 12px}.fix h4{margin:0 0 6px;font-size:15px}.fix h4 span{font-weight:400;color:var(--soft)}
+.fx{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.fx:first-of-type{border-top:0}.fk{flex:none;width:64px;text-align:center}.fk b{display:block;font:800 30px/1.1 "Gothic A1";color:var(--red)}.fk span{font-size:12px;color:var(--soft)}
+.ft{flex:1}.ft p{margin:0 0 6px;font-size:15px}.ft button{min-height:38px;font-size:14px}.fix.sm .fk b{font-size:24px}
 .note{font-size:13px;color:var(--soft);margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
 .timer{font-variant-numeric:tabular-nums}
 @media(max-width:600px){form.add{grid-template-columns:minmax(0,1fr)}.rate button{font-size:14px;padding:0 6px}.micb{width:68px;height:68px}}
@@ -103,13 +112,14 @@ form.add input{min-height:44px;border:1px solid var(--line);border-radius:12px;p
 </head>
 <body>
 <header class="top"><div class="tw">
-  <div class="brand"><h1>매일 한국어 <span>Daily Korean speaking</span></h1><div class="streak" id="streak" aria-label="Last 14 days"></div></div>
-  <nav id="nav"><a href="#today">Today</a><a href="#scenes">Lessons</a><a href="#sounds">Sounds</a><a href="#words">My words</a></nav>
+  <div class="brand"><a href="#home" class="home-link" aria-label="Home"><h1>매일 한국어 <span>Daily Korean speaking</span></h1></a><div class="streak" id="streak" aria-label="Last 14 days"></div></div>
+  <nav id="nav"><a href="#home" aria-label="Home" class="hm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</a><a href="#today">Today</a><a href="#scenes">Lessons</a><a href="#sounds">Sounds</a><a href="#words">My words</a></nav>
 </div></header>
 <main id="app"><p>Loading your practice…</p></main>
 <script src="content.js"></script>
 <script src="changelog.js"></script>
 <script src="feedback.js"></script>
+<script src="pron.js"></script>
 <script src="vendor/supabase.js"></script><!-- supabase-js 2.120.0 -->
 <script src="sync.js"></script>
 <script>
@@ -200,10 +210,18 @@ function tally(t,res){const snd=S.snd;const hit=(k,miss)=>{const o=snd[k]||(snd[
   if(MG[b]!==undefined)hit(MG[b],hd&&hd[1]!==b&&MG[hd[1]]===MG[b]);
   if(f)hit('bc',hd&&hd[2]!==f)})}
 function check(target,said,doTally=true){const t=norm(target),h=norm(said);if(!h.length)return null;
- const hasH=h.some(isH);const {dist,res}=align(t,h);const score=Math.max(0,Math.round(100*(1-dist/Math.max(t.length,1))));
+ const hasH=h.some(isH);let {dist,res}=align(t,h);
+ const diag=hasH&&window.KD_PRON?KD_PRON.diagnose(t,res,target):[];const bad=new Set();diag.forEach(d=>{for(let j=0;j<[...d.ko].length;j++)bad.add(d.i+j)});
+ if(window.KD_PRON&&hasH)t.forEach((c,i)=>{if(res[i]!=null&&res[i]!==c&&isH(c)&&!bad.has(i))dist--}); // same sound, different spelling (e.g. 애/에): not an error
+ const score=Math.max(0,Math.min(100,Math.round(100*(1-dist/Math.max(t.length,1)))));
  if(doTally&&hasH)tally(t,res);
- let html='',k=0;for(const ch of [...target]){if(/[\p{L}\p{N}]/u.test(ch)){const ok=res[k]===t[k];html+='<span class="'+(ok?'ok':'bad')+'">'+esc(ch)+'</span>';k++}else html+=esc(ch)}
- return {score,html,hasH,said}}
+ let html='',k=0;for(const ch of [...target]){if(/[\p{L}\p{N}]/u.test(ch)){const ok=window.KD_PRON&&hasH?!bad.has(k):res[k]===t[k];html+='<span class="'+(ok?'ok':'bad')+'">'+esc(ch)+'</span>';k++}else html+=esc(ch)}
+ return {score,html,hasH,said,fix:diag.slice(0,3).map(d=>({ko:d.ko,heard:d.heard,word:d.word,tips:d.tips,code:d.code})),nfix:diag.length}}
+// "What to fix": at most 3 syllables, each with the sound you made, a tip, and a slow model of that word.
+function fixBlock(r,small){if(!r||!r.hasH||!r.fix)return '';if(!r.fix.length)return '';
+ return '<div class="fix'+(small?' sm':'')+'"><h4>What to fix'+(r.nfix>r.fix.length?' <span>(top '+r.fix.length+' of '+r.nfix+')</span>':'')+'</h4>'+r.fix.map(f=>
+ '<div class="fx"><div class="fk"><b>'+esc(f.ko)+'</b>'+(f.heard?'<span>heard '+esc(f.heard)+'</span>':'<span>not heard</span>')+'</div><div class="ft">'+f.tips.map(x=>'<p>'+esc(x)+'</p>').join('')+
+ (f.word?'<button class="b3 play" data-act="say" data-slow="1" data-t="'+esc(f.word)+'">'+SPK+'Hear '+esc(f.word)+' slowly</button>':'')+'</div></div>').join('')+'</div>'}
 const scoreTag=s=>'<span class="score" style="background:'+(s>=90?'var(--jade)':s>=70?'var(--amber)':'var(--red)')+'">'+s+'%</span>'+(s>=90?'Clear':s>=70?'Close':'Try again');
 // ---------- REVIEW ----------
 function phrase(id){const m=/^([a-z]+\d+)-(\d)$/.exec(id);if(m){const sc=SCENES.find(s=>s.id===m[1]);const l=sc&&sc.lines[+m[2]];if(l)return {id,en:l[0],ko:l[1],pr:l[2],ctx:sc.who,src:sc.title}}
@@ -224,12 +242,13 @@ const app=document.getElementById('app');
 const MIC='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
 const SPK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 let ui={reveal:false,result:null,pick:null};
-function view(){return (location.hash||'#today').slice(1)}
+const VIEWS=['home','today','scenes','sounds','words'];
+function view(){const v=(location.hash||'#home').slice(1);return VIEWS.includes(v)?v:'home'}
 function render(){
  const v=view();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  let st='';for(let i=13;i>=0;i--){const k=addDays(-i);st+='<i class="'+(S.days[k]?'on ':'')+(i===0?'today':'')+'" title="'+k+'"></i>'}
  const cur=streakCount();document.getElementById('streak').innerHTML=st+'<span style="margin-left:6px">'+cur+' day'+(cur===1?'':'s')+'</span>';
- app.innerHTML=(v==='scenes'?vScenes():v==='sounds'?vSounds():v==='words'?vWords():vToday())+voiceRow()}
+ app.innerHTML=(v==='home'?vHome():v==='scenes'?vScenes():v==='sounds'?vSounds():v==='words'?vWords():vToday())+voiceRow()}
 function streakCount(){let n=0,i=S.days[dkey()]?0:1;while(S.days[addDays(-i)]){n++;i++}return n}
 function micBlock(id,hint){
  const r=ui.result;
@@ -243,7 +262,7 @@ function phraseCard(p,label,count){
  return '<div class="card sheet"><div class="meta"><span>'+label+'</span><span>'+count+'</span></div><span class="tag">'+esc(p.ctx)+'</span>'+
  '<div class="en">'+esc(p.en)+'</div>'+
  (shown?'<div class="ko">'+(ui.result&&ui.result.hasH?ui.result.html:esc(p.ko))+'</div>'+(p.pr?'<div class="pr">Sounds like '+esc(p.pr)+'</div>':''):'<div class="hidden-ko">Try to say it first. The Korean is hidden.</div>')+
- micBlock(p.id)+
+ micBlock(p.id)+fixBlock(ui.result)+
  '<div class="row">'+(shown?'':'<button class="b3" data-act="reveal">Show Korean</button>')+'<button class="b2 play" data-act="say" data-t="'+esc(p.ko)+'">'+SPK+'Hear it</button>'+mineBtn(p.id)+'<button class="b3" data-act="say" data-slow="1" data-t="'+esc(p.ko)+'">Slow</button></div>'+
  (shown?'<div class="rate"><button class="r1" data-act="rate" data-r="1">Came easily<small>see it later</small></button><button class="r2" data-act="rate" data-r="2">Took effort<small>again tomorrow</small></button><button class="r3" data-act="rate" data-r="3">Blanked<small>start over</small></button></div>':'')+'</div>'}
 function rail(step){const n=['Warm-up','Today\'s scene','One why','Level switch'];return '<div class="rail">'+n.map((x,i)=>'<div class="'+(i<step?'done':i===step?'on':'')+'">'+(i+1)+'. '+x+'</div>').join('')+'</div>'}
@@ -260,7 +279,7 @@ function vToday(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);
  else if(s.step===2){h+='<div class="card why"><span class="tag">One why</span><h2>'+esc(sc.why.t)+'</h2><p>'+esc(sc.why.b)+'</p><div class="ex">'+sc.why.ex.map(e=>'<div><button class="b2" data-act="say" data-t="'+esc(e[0])+'" aria-label="Hear">'+SPK+'</button><span><span class="k">'+esc(e[0])+'</span><br><span class="e">'+esc(e[1])+'</span></span></div>').join('')+'</div><div class="row"><button class="b1" data-act="next">Got it</button></div></div>'}
  else{h+='<div class="card"><span class="tag">Level switch</span><div class="en">Say this three ways: "'+esc(sc.lvl.en)+'"</div><p class="ctx">Try each one out loud before you reveal it.</p><div class="lv">'+
   LVL.map(([k,n])=>{const r=s.lv[k];const t=sc.lvl[k];return '<div class="lvr"><h3><span>'+n+'</span>'+(dict?'<button class="smic" data-mic="lv'+k+'" data-act="lvmic" data-k="'+k+'" aria-label="Say it">'+MIC.replace(/30/g,'22')+'</button>':'')+'</h3>'+
-  (r?'<div class="ko">'+(r.html||esc(t))+'</div>'+(r.score!=null?'<div>'+scoreTag(r.score)+' <span class="hint">Heard: '+esc(r.said)+'</span></div>':''):'<div class="hint" id="heard-lv'+k+'">Hidden until you try</div>')+
+  (r?'<div class="ko">'+(r.html||esc(t))+'</div>'+(r.score!=null?'<div>'+scoreTag(r.score)+' <span class="hint">Heard: '+esc(r.said)+'</span></div>'+fixBlock(r,1):''):'<div class="hint" id="heard-lv'+k+'">Hidden until you try</div>')+
   '<div class="row" style="margin-top:8px">'+(r?'':'<button class="b3" data-act="lvshow" data-k="'+k+'">Show</button>')+'<button class="b2" data-act="say" data-t="'+esc(t)+'">'+SPK+'Hear</button>'+mineBtn(sc.id+'-lv'+k)+'</div></div>'}).join('')+
   '</div><div class="row"><button class="b1" data-act="finish">Finish today</button></div></div>'}
  return h}
@@ -277,6 +296,26 @@ function lessonRow(sc,s,m,cnt){const i=SCENES.indexOf(sc);const seen=sc.lines.fi
  sc.lines.map(l=>'<div><button class="b2" data-act="say" data-t="'+esc(l[1])+'" aria-label="Hear">'+SPK+'</button><span><span class="k">'+esc(l[1])+'</span><br><span class="e">'+esc(l[0])+(l[2]?' · '+esc(l[2]):'')+'</span></span></div>').join('')+
  '</div><p style="margin:12px 0 4px"><b>Why:</b> '+esc(sc.why.t)+'</p><p class="ctx" style="margin:0">'+esc(sc.why.b)+'</p>'+
  '<p style="margin:12px 0 4px"><b>Level switch:</b> '+esc(sc.lvl.en)+'</p><p class="ctx" style="margin:0">'+LVL.map(([k,n])=>esc(n.split(' (')[0])+': '+esc(sc.lvl[k])).join(' · ')+'</p></details></div>'}
+function vHome(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);const due=dueList().length;const m=lastDone();const doneN=Object.keys(m).length;const st=streakCount();
+ const hr=new Date().getHours();const hi=hr<11?['좋은 아침이에요','Good morning']:hr<18?['안녕하세요','Good afternoon']:['좋은 저녁이에요','Good evening'];
+ const started=!s.done&&(s.step>0||s.wi>0||s.i>0);const pct=s.done?100:Math.round(100*Math.max(0,seqIdx(s,seq(s,sc)))/seq(s,sc).length);
+ const weak=SOUNDS.map(x=>{const o=S.snd[x.k]||{a:0,m:0};return {x,o,acc:o.a>=5?Math.round(100*(1-o.m/o.a)):null}}).filter(r=>r.acc!=null).sort((a,b)=>a.acc-b.acc)[0];
+ const noKo=S.stuck.filter(w=>!w.ko).length;
+ const Y=window.KD_SYNC;const signed=Y&&Y.user;
+ const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const howInstall=ios?'In Safari, tap Share, then <b>Add to Home Screen</b>.':/Chrome|Edg/.test(navigator.userAgent)?'Click the install icon at the right end of the address bar, or ⋮ menu → <b>Cast, save and share → Install page as app</b>.':/Safari/.test(navigator.userAgent)?'In Safari, choose File → <b>Add to Dock</b>.':'Use your browser\'s "Install app" or "Add to Home Screen" option.';
+ return '<p class="ctx" style="margin:0 0 4px">'+esc(hi[1])+'</p><h2 class="sec" style="margin-top:0">'+hi[0]+'</h2>'+
+ '<div class="card hero"><span class="tag">'+(s.done?'Done for today':'Today\'s lesson')+'</span><h2>'+esc(sc.title)+' <span style="font-weight:400;font-size:18px;opacity:.8">'+esc(sc.kt)+'</span></h2>'+
+ '<p class="ctx" style="margin:0 0 14px">'+esc(sc.track)+' · '+esc(LEVEL[sc.level].name)+' · '+(s.done?'Finished. Come back tomorrow, or practice it again.':(due?due+' warm-up phrase'+(due===1?'':'s')+', then ':'')+'5 phrases, one why, one level switch. About 15 min.')+'</p>'+
+ (s.done?'':'<div class="bar" style="background:rgba(255,255,255,.18);margin:0 0 14px"><i style="width:'+pct+'%;background:#fff"></i></div>')+
+ '<a class="go" href="#today">'+(s.done?'See today\'s summary':started?'Continue':'Start today')+' ›</a></div>'+
+ '<div class="tiles"><a class="tile" href="#today"><span>Streak</span><div class="big">'+st+'</div><b>day'+(st===1?'':'s')+' in a row</b></a>'+
+ '<a class="tile" href="#scenes"><span>Lessons</span><div class="big">'+doneN+'<span style="font-size:18px">/'+SCENES.length+'</span></div><b>Browse or redo</b></a>'+
+ '<a class="tile" href="#sounds"><span>Pronunciation</span><b style="margin-top:6px">'+(weak?'Weakest: '+weak.x.n:'Sounds tracker')+'</b><span>'+(weak?weak.acc+'% clear. Drill it':'Builds as you speak')+'</span></a>'+
+ '<a class="tile" href="#words"><span>My words</span><div class="big">'+S.stuck.length+'</div><b>'+(noKo?noKo+' need Korean':'Words you couldn\'t recall')+'</b></a></div>'+
+ (Y&&Y.client?'<div class="acct"><div class="grow">'+(signed?'<b>Signed in</b> · '+esc(Y.user.email||'')+'<br><span class="hint">You stay signed in on this device until you tap Sign out.</span>':'<b>Not signed in on this '+(standalone?'app':'browser')+'</b><br><span class="hint">Sign in once here and you stay signed in until you sign out. Progress syncs across devices.</span>')+'</div>'+(signed?'':'<button class="b1" data-act="signin">Sign in</button>')+'</div>':'')+
+ (standalone?'':'<div class="acct"><img src="icons/icon-192.png" alt="" width="44" height="44" style="border-radius:10px"><div class="grow"><b>Put the app on your Home Screen</b><br><span class="hint">'+howInstall+' It opens straight to this page with one tap, works offline, and keeps you signed in. Sign in once inside the installed app.</span></div></div>')}
 function vScenes(){const s=session();const hist=S.hist||[];const m=lastDone();const cnt={};hist.forEach(x=>cnt[x.s]=(cnt[x.s]||0)+1);
  const nx=nextScene();const recent=hist.slice(-10).reverse();const doneN=Object.keys(m).length;
  return '<h2 class="sec">Lessons</h2><p class="lead">'+doneN+' of '+SCENES.length+' done. Your daily lesson follows a recommended path: practical essentials first, mixed with lessons from your own life.</p>'+
@@ -296,8 +335,9 @@ function vWords(){return '<h2 class="sec">Words I couldn\'t remember</h2><p clas
  (w.ko?'<button class="b2" data-act="say" data-t="'+esc(w.ko)+'" aria-label="Hear">'+SPK+'</button>':'<button class="b2" data-act="addko" data-id="'+w.id+'">Add Korean</button>')+'<button class="b3" data-act="delw" data-id="'+w.id+'" aria-label="Remove">✕</button></div>').join(''):'<p class="ctx">Nothing yet. The next time you reach for a word and it isn\'t there, put it here.</p>')+'</div>'}
 // ---------- EVENTS ----------
 function curPhrase(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);if(s.step===0)return phrase(s.warm[s.wi]);if(s.step===1){const l=sc.lines[s.i];return {id:sc.id+'-'+s.i,ko:l[1]}}return null}
-function onSaid(said){const p=curPhrase();if(!p)return;ui.result=check(p.ko,said)||{score:0,html:'',hasH:false,said:said||'(nothing)'};if(!said)ui.result={hasH:false,said:'(nothing heard)'};LOG('say',{id:p.id,score:said&&ui.result.hasH?ui.result.score:null,heard:!!said});save();render()}
+function onSaid(said){const p=curPhrase();if(!p)return;ui.result=check(p.ko,said)||{score:0,html:'',hasH:false,said:said||'(nothing)'};if(!said)ui.result={hasH:false,said:'(nothing heard)'};LOG('say',{id:p.id,score:said&&ui.result.hasH?ui.result.score:null,heard:!!said,fix:ui.result.fix?ui.result.fix.map(f=>f.code):undefined});save();render()}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='FORM')return;const a=b.dataset.act;const s=session();const sc=SCENES.find(x=>x.id===s.scene);
+ if(a==='signin'){window.KD_SIGNIN&&KD_SIGNIN();return}
  if(a==='mic'){const p=curPhrase();startMic(p.id,p.ko,onSaid);return}
  if(a==='say'){say(b.dataset.t,!!b.dataset.slow);return}
  if(a==='prev'){goSeq(-1);return}
@@ -307,7 +347,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  if(a==='rate'){const r=+b.dataset.r;const p=curPhrase();rateCard(p.id,r);LOG('rate',{id:p.id,r,step:s.step,lesson:s.scene});s.stats[r===1?'easy':r===2?'effort':'blank']++;ui={reveal:false,result:null};
   if(s.step===0)s.wi++;else{s.i++;if(s.i>=sc.lines.length)s.step=2}save();render();window.scrollTo({top:0});return}
  if(a==='next'){s.step=3;save();render();window.scrollTo({top:0});return}
- if(a==='lvmic'){const k=b.dataset.k;startMic('lv'+k,sc.lvl[k],(said)=>{const r=check(sc.lvl[k],said);s.lv[k]=r?{score:r.hasH?r.score:null,html:r.hasH?r.html:'',said}:{score:null,said:'(nothing heard)'};LOG('say',{id:sc.id+'-lv'+k,score:s.lv[k].score,heard:!!said});save();render()},sc.id+'-lv'+k);return}
+ if(a==='lvmic'){const k=b.dataset.k;startMic('lv'+k,sc.lvl[k],(said)=>{const r=check(sc.lvl[k],said);s.lv[k]=r?{score:r.hasH?r.score:null,html:r.hasH?r.html:'',said,fix:r.hasH?r.fix:[],nfix:r.nfix,hasH:r.hasH}:{score:null,said:'(nothing heard)'};LOG('say',{id:sc.id+'-lv'+k,score:s.lv[k].score,heard:!!said,fix:s.lv[k].fix?s.lv[k].fix.map(f=>f.code):undefined});save();render()},sc.id+'-lv'+k);return}
  if(a==='lvshow'){s.lv[b.dataset.k]={score:null,said:''};save();render();return}
  if(a==='finish'){s.done=true;s.end=Date.now();S.days[dkey()]=true;S.sessions++;(S.hist=S.hist||[]).push({d:dkey(),s:s.scene});if(S.hist.length>400)S.hist=S.hist.slice(-400);LOG('finish',{lesson:s.scene,mins:Math.max(1,Math.round((s.end-s.start)/60000)),stats:s.stats,warm:s.warm.length,snd:S.snd});save();render();return}
  if(a==='again'){LOG('again',{lesson:s.scene});S.today=Object.assign(newSession(),{scene:s.scene,warm:[],step:1});save();render();return}
@@ -326,6 +366,8 @@ app.addEventListener('submit',e=>{e.preventDefault();const f=e.target;const a=f.
 window.addEventListener('hashchange',()=>{ui={reveal:false,result:null};render()});
 if(synthOK){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>render()}catch(e){}}
 render();
+if(window.KD_SYNC&&KD_SYNC.on){let last='';KD_SYNC.on(a=>{const k=(a.user&&a.user.id)+'|'+a.ready;if(k!==last){last=k;if(view()==='home')render()}})}
+if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
 </body>
