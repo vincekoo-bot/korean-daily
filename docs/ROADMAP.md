@@ -19,6 +19,7 @@ Ordered by expected value. Source in brackets: [V] Vincent asked, [U] seen in us
 
 | Idea | Why | Source |
 |---|---|---|
+| Acoustic pronunciation scoring (e.g. Azure pronunciation assessment, supports ko-KR) | Today's "What to fix" infers sounds from the words speech recognition heard; a scorer that listens to the audio catches errors the recognizer auto-corrects. Needs audio sent to a server, so opt-in and a privacy note | [V] |
 | Placement check for new users | Start each learner at the right level | [P] |
 | Onboarding: interests, level, who you speak with | Builds each learner's recommended path | [P] |
 | Native or recorded audio per line | Device voices vary in quality | [P] |
@@ -29,6 +30,7 @@ Ordered by expected value. Source in brackets: [V] Vincent asked, [U] seen in us
 
 - 2026-12-10: First version sent feedback weekly through a GitHub issue. Replaced the same day (v1.5) by Supabase accounts and sync at Vincent's request.
 - 2026-12-10: Backend is Supabase. Email sign-in (code or link), row-level security so each user sees only their own rows, progress merged per field so no device loses practice. Recordings stay on device. The same schema serves many users and a future iOS app (supabase-swift).
+- 2026-12-14 (v1.6): Vincent asked to stay signed in, for pinpointed pronunciation help, and for a home screen. Added Home view (default), installable PWA (manifest, icons, offline service worker), sign-out scoped to one device, persistent storage request, and `pron.js` (syllable-level "What to fix" with mouth/tongue tips). Signed-out reports were new browsers/storage (a new device id and a Chrome session on 12-14), not expiring sessions: server sessions never expire.
 - Tables: `progress` (one JSON row per user), `events` (usage log), `feedback` (notes, with `status` for triage).
 
 ## Shipped

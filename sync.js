@@ -83,12 +83,17 @@
     if (error) throw error;
   };
   api.verify = async (email, token) => { const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' }); if (error) throw error };
-  api.signOut = async () => { await sb.auth.signOut(); api.user = null; api.status = 'off'; emit() };
+  api.signOut = async () => { await sb.auth.signOut({ scope: 'local' }); // this device only; other devices stay signed in
+    api.user = null; api.status = 'off'; emit() };
   sb.auth.onAuthStateChange((_ev, session) => {
     const u = session && session.user; const was = api.user && api.user.id;
     api.user = u || null; api.ready = true; api.status = u ? (api.status === 'off' ? 'syncing' : api.status) : 'off'; emit();
-    if (u && was !== u.id) { schedule(300); if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + '#today') }
+    if (u && was !== u.id) { schedule(300); if (/access_token|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + '#home') }
   });
+  // Staying signed in: the session (with its refresh token) lives in localStorage and renews itself, so it lasts
+  // until Sign out (supabase-js also renews it when the tab comes back to the foreground). Ask the browser not
+  // to clear this site's storage under pressure.
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()) } catch (e) { }
   window.addEventListener('online', () => schedule(500));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow() });
   setInterval(() => { if (api.user && read(LOG_KEY, []).some(e => e.t > st.evT)) syncNow() }, 60000);
