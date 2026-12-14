@@ -314,7 +314,7 @@ function vHome(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);const
  '<a class="tile" href="#scenes"><span>Lessons</span><div class="big">'+doneN+'<span style="font-size:18px">/'+SCENES.length+'</span></div><b>Browse or redo</b></a>'+
  '<a class="tile" href="#sounds"><span>Pronunciation</span><b style="margin-top:6px">'+(weak?'Weakest: '+weak.x.n:'Sounds tracker')+'</b><span>'+(weak?weak.acc+'% clear. Drill it':'Builds as you speak')+'</span></a>'+
  '<a class="tile" href="#words"><span>My words</span><div class="big">'+S.stuck.length+'</div><b>'+(noKo?noKo+' need Korean':'Words you couldn\'t recall')+'</b></a></div>'+
- (Y&&Y.client?'<div class="acct"><div class="grow">'+(signed?'<b>Signed in</b> · '+esc(Y.user.email||'')+'<br><span class="hint">You stay signed in on this device until you tap Sign out.</span>':'<b>Not signed in on this '+(standalone?'app':'browser')+'</b><br><span class="hint">Sign in once here and you stay signed in until you sign out. Progress syncs across devices.</span>')+'</div>'+(signed?'':'<button class="b1" data-act="signin">Sign in</button>')+'</div>':'')+
+ (Y&&Y.client?'<div class="acct"><div class="grow">'+(signed?'<b>Signed in</b> · '+esc(Y.user.email||'')+'<br><span class="hint">You stay signed in on this device until you tap Sign out.'+(Y.hasPw&&!Y.hasPw()?' Set a password so you can sign in on your iPad without an email link.':'')+'</span>':'<b>Not signed in on this '+(standalone?'app':'browser')+'</b><br><span class="hint">Sign in once here and you stay signed in until you sign out. Progress syncs across devices.</span>')+'</div>'+(signed?(Y.hasPw&&!Y.hasPw()?'<button class="b1" data-act="setpw">Set a password</button>':''):'<button class="b1" data-act="signin">Sign in</button>')+'</div>':'')+
  (standalone?'':'<div class="acct"><img src="icons/icon-192.png" alt="" width="44" height="44" style="border-radius:10px"><div class="grow"><b>Put the app on your Home Screen</b><br><span class="hint">'+howInstall+' It opens straight to this page with one tap, works offline, and keeps you signed in. Sign in once inside the installed app.</span></div></div>')}
 function vScenes(){const s=session();const hist=S.hist||[];const m=lastDone();const cnt={};hist.forEach(x=>cnt[x.s]=(cnt[x.s]||0)+1);
  const nx=nextScene();const recent=hist.slice(-10).reverse();const doneN=Object.keys(m).length;
@@ -338,6 +338,7 @@ function curPhrase(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);i
 function onSaid(said){const p=curPhrase();if(!p)return;ui.result=check(p.ko,said)||{score:0,html:'',hasH:false,said:said||'(nothing)'};if(!said)ui.result={hasH:false,said:'(nothing heard)'};LOG('say',{id:p.id,score:said&&ui.result.hasH?ui.result.score:null,heard:!!said,fix:ui.result.fix?ui.result.fix.map(f=>f.code):undefined});save();render()}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='FORM')return;const a=b.dataset.act;const s=session();const sc=SCENES.find(x=>x.id===s.scene);
  if(a==='signin'){window.KD_SIGNIN&&KD_SIGNIN();return}
+ if(a==='setpw'){window.KD_SETPW&&KD_SETPW();return}
  if(a==='mic'){const p=curPhrase();startMic(p.id,p.ko,onSaid);return}
  if(a==='say'){say(b.dataset.t,!!b.dataset.slow);return}
  if(a==='prev'){goSeq(-1);return}
@@ -366,7 +367,7 @@ app.addEventListener('submit',e=>{e.preventDefault();const f=e.target;const a=f.
 window.addEventListener('hashchange',()=>{ui={reveal:false,result:null};render()});
 if(synthOK){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>render()}catch(e){}}
 render();
-if(window.KD_SYNC&&KD_SYNC.on){let last='';KD_SYNC.on(a=>{const k=(a.user&&a.user.id)+'|'+a.ready;if(k!==last){last=k;if(view()==='home')render()}})}
+if(window.KD_SYNC&&KD_SYNC.on){let last='';KD_SYNC.on(a=>{const k=(a.user&&a.user.id)+'|'+a.ready+'|'+(a.hasPw&&a.hasPw());if(k!==last){last=k;if(view()==='home')render()}})}
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>

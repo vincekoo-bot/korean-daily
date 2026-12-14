@@ -1,6 +1,10 @@
 // What's new, as data. The newest entry comes first, and its `v` is the app version.
 // Ship a user-visible change: add an entry at the top, using the next version number.
 window.KD_CHANGELOG = [
+  { v: '1.7', date: '2026-12-14', items: [
+    'Sign in with a password. Set one once (from Home while signed in), then sign in on any device with no email link.',
+    'The email sign-in link is still there for a first sign-in or a forgotten password.'
+  ]},
   { v: '1.6', date: '2026-12-14', items: [
     'New Home screen: today\'s lesson with Start or Continue, your streak, weakest sound, and words to fill in. Tap the house or the app name to get back to it.',
     'After you speak, "What to fix" points to the exact syllables that came out wrong, says what it heard instead, and tells you how to move your mouth or tongue, with a button to hear that word slowly.',

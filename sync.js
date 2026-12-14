@@ -82,6 +82,10 @@
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
     if (error) throw error;
   };
+  api.signInPassword = async (email, password) => { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error };
+  // has_pw in user metadata (synced across devices) tells the app not to keep offering "Set a password".
+  api.setPassword = async (password) => { const { data, error } = await sb.auth.updateUser({ password, data: { has_pw: true } }); if (error) throw error; if (data && data.user) api.user = data.user; emit() };
+  api.hasPw = () => !!(api.user && api.user.user_metadata && api.user.user_metadata.has_pw);
   api.verify = async (email, token) => { const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' }); if (error) throw error };
   api.signOut = async () => { await sb.auth.signOut({ scope: 'local' }); // this device only; other devices stay signed in
     api.user = null; api.status = 'off'; emit() };

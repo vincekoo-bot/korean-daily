@@ -164,16 +164,35 @@
   const signedIn = () => !!(window.KD_SYNC && KD_SYNC.user);
 
   // ---------- account ----------
+  const inp = (id, type, ac, ph, val) => '<input id="' + id + '" type="' + type + '" autocomplete="' + ac + '" placeholder="' + ph + '"' + (val ? ' value="' + esc(val) + '"' : '') + ' style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);margin-top:8px">';
   function openSignIn() {
     const S = window.KD_SYNC;
     if (!S || !S.client) { toast("Can't reach the sync service right now. Your practice is still saved on this device."); return }
-    const m = modal('<h2>Sign in to sync</h2><p>Keeps your progress the same on your computer and iPad, and sends feedback and practice data to the Thursday review. You stay signed in on this device until you sign out. Recordings stay on your device.</p>' +
-      '<div id="kd-s1"><input id="kd-email" type="email" autocomplete="email" value="' + esc(localStorage.getItem('kd.lastEmail') || '') + '" placeholder="you@example.com" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)"><div class="kd-row"><button class="kd-btn" data-kd="code">Email me a sign-in code</button><button class="kd-btn2" data-kd="close">Cancel</button></div></div>' +
-      '<div id="kd-s2" hidden><p>Check your email and type the code here. (The link in the email works too, but only if it opens in this same browser or app, so the code is safer.)</p><input id="kd-code" inputmode="numeric" autocomplete="one-time-code" placeholder="Code" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:20px;letter-spacing:.2em"><div class="kd-row"><button class="kd-btn" data-kd="verify">Sign in</button><button class="kd-btn2" data-kd="close">Cancel</button></div></div>');
-    let email = '';
-    m.querySelector('[data-kd=code]').onclick = async (e) => { email = m.querySelector('#kd-email').value.trim(); if (!/.+@.+\..+/.test(email)) { toast('Enter your email'); return } e.target.disabled = true; try { localStorage.setItem('kd.lastEmail', email); await S.sendCode(email); m.querySelector('#kd-s1').hidden = true; m.querySelector('#kd-s2').hidden = false; m.querySelector('#kd-code').focus() } catch (x) { toast('Could not send: ' + (x.message || x)); e.target.disabled = false } };
-    m.querySelector('[data-kd=verify]').onclick = async (e) => { const code = m.querySelector('#kd-code').value.replace(/\s/g, ''); e.target.disabled = true; try { await S.verify(email, code); m.remove(); toast('Signed in. Syncing…') } catch (x) { toast('That code didn\'t work: ' + (x.message || x)); e.target.disabled = false } };
+    const m = modal('<h2>Sign in</h2><p>Keeps your progress the same on every device. You stay signed in until you tap Sign out. Recordings stay on your device.</p>' +
+      '<div id="kd-s1">' + inp('kd-email', 'email', 'username', 'you@example.com', localStorage.getItem('kd.lastEmail') || '') + inp('kd-pw', 'password', 'current-password', 'Password', '') +
+      '<div class="kd-row"><button class="kd-btn" data-kd="pw">Sign in</button><button class="kd-btn2" data-kd="close">Cancel</button></div>' +
+      '<p style="margin-top:14px;font-size:14px">No password yet, or forgot it? <button class="kd-btn2" data-kd="link" style="min-height:36px">Email me a sign-in link</button></p></div>' +
+      '<div id="kd-s2" hidden><p><b>Check your email.</b> Open the sign-in link <b>in this same browser</b> (on iPad or iPhone, long-press the link, copy it, and paste it into this browser or app). Once you\'re in, set a password from Home so you never need the email again.</p>' +
+      '<p style="font-size:14px">If the email shows a number code instead, type it here:</p>' + inp('kd-code', 'text', 'one-time-code', 'Code', '') +
+      '<div class="kd-row"><button class="kd-btn" data-kd="verify">Use code</button><button class="kd-btn2" data-kd="close">Close</button></div></div>');
+    const em = () => m.querySelector('#kd-email').value.trim();
+    m.querySelector('#kd-pw').addEventListener('keydown', e => { if (e.key === 'Enter') m.querySelector('[data-kd=pw]').click() });
+    m.querySelector('[data-kd=pw]').onclick = async (e) => { const email = em(), pw = m.querySelector('#kd-pw').value; if (!/.+@.+\..+/.test(email) || !pw) { toast('Enter your email and password'); return } e.target.disabled = true;
+      try { localStorage.setItem('kd.lastEmail', email); await S.signInPassword(email, pw); m.remove(); toast('Signed in. Syncing…') } catch (x) { toast(/invalid/i.test(x.message || '') ? 'Email or password didn\'t match. No password yet? Use "Email me a sign-in link".' : 'Could not sign in: ' + (x.message || x)); e.target.disabled = false } };
+    m.querySelector('[data-kd=link]').onclick = async (e) => { const email = em(); if (!/.+@.+\..+/.test(email)) { toast('Enter your email first'); return } e.target.disabled = true;
+      try { localStorage.setItem('kd.lastEmail', email); await S.sendCode(email); m.querySelector('#kd-s1').hidden = true; m.querySelector('#kd-s2').hidden = false } catch (x) { toast('Could not send: ' + (x.message || x)); e.target.disabled = false } };
+    m.querySelector('[data-kd=verify]').onclick = async (e) => { const code = m.querySelector('#kd-code').value.replace(/\s/g, ''); e.target.disabled = true; try { await S.verify(em(), code); m.remove(); toast('Signed in. Syncing…') } catch (x) { toast('That code didn\'t work: ' + (x.message || x)); e.target.disabled = false } };
   }
+  function openSetPassword() {
+    const S = window.KD_SYNC; if (!S || !S.user) { openSignIn(); return }
+    const m = modal('<h2>Set a password</h2><p>Then you can sign in on any device with ' + esc(S.user.email || 'your email') + ' and this password, with no email link. At least 8 characters.</p>' +
+      '<input type="email" autocomplete="username" value="' + esc(S.user.email || '') + '" hidden>' + inp('kd-np', 'password', 'new-password', 'New password', '') + inp('kd-np2', 'password', 'new-password', 'Type it again', '') +
+      '<div class="kd-row"><button class="kd-btn" data-kd="setpw">Save password</button><button class="kd-btn2" data-kd="close">Cancel</button></div>');
+    m.querySelector('[data-kd=setpw]').onclick = async (e) => { const a = m.querySelector('#kd-np').value, b = m.querySelector('#kd-np2').value;
+      if (a.length < 8) { toast('Use at least 8 characters'); return } if (a !== b) { toast('The two passwords don\'t match'); return } e.target.disabled = true;
+      try { await S.setPassword(a); m.remove(); toast('Password saved. Use it to sign in on your other devices.') } catch (x) { toast('Could not save: ' + (x.message || x)); e.target.disabled = false } };
+  }
+  window.KD_SETPW = openSetPassword;
 
   window.KD_SIGNIN = openSignIn;
 
@@ -208,12 +227,12 @@
   const foot = document.createElement('div'); foot.className = 'kd-foot';
   function renderFoot() {
     const S = window.KD_SYNC; let acct = '';
-    if (S && S.user) acct = '<span>' + (S.status === 'synced' ? 'Synced' : S.status === 'syncing' ? 'Syncing…' : S.status === 'offline' ? 'Offline, will sync later' : S.status === 'error' ? 'Sync problem, will retry' : '') + ' · ' + esc(S.user.email || '') + '</span><button data-kd="out">Sign out</button>';
+    if (S && S.user) acct = '<span>' + (S.status === 'synced' ? 'Synced' : S.status === 'syncing' ? 'Syncing…' : S.status === 'offline' ? 'Offline, will sync later' : S.status === 'error' ? 'Sync problem, will retry' : '') + ' · ' + esc(S.user.email || '') + '</span>' + (S.hasPw() ? '' : '<button data-kd="setpw">Set password</button>') + '<button data-kd="out">Sign out</button>';
     else if (S && S.client) acct = '<button data-kd="signin">Sign in to sync</button>';
     foot.innerHTML = '<span>v' + esc(VERSION) + '</span><button data-kd="news">What\'s new</button><button data-kd="send">My notes</button>' + acct;
   }
   foot.addEventListener('click', e => { const k = e.target.closest('[data-kd]'); if (!k) return; const a = k.dataset.kd;
-    if (a === 'news') openNews(); if (a === 'send') openSend(); if (a === 'signin') openSignIn(); if (a === 'out' && window.KD_SYNC) KD_SYNC.signOut() });
+    if (a === 'news') openNews(); if (a === 'send') openSend(); if (a === 'signin') openSignIn(); if (a === 'setpw') openSetPassword(); if (a === 'out' && window.KD_SYNC) KD_SYNC.signOut() });
   renderFoot();
   main.parentNode.insertBefore(foot, main.nextSibling);
   const fab = document.createElement('button'); fab.className = 'kd-fab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Give feedback');
