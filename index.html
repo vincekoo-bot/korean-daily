@@ -11,109 +11,216 @@
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;800&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, encouraging coach; calm and direct, never a pile of homework.
-   IDEA: a 원고지 practice sheet — the grid paper Korean kids learn to write on.
-   PICTURE: the phrase card itself, large Hangul on a faint 원고지 grid, with a big mic.
-   COLOUR and TYPE: white ground, deep 청 indigo bands, 단청 red accent, jade for "got it"; Gothic A1 + IBM Plex Sans KR.
-   LAYOUT: one column, phone-first; step rail on top, card, then actions in thumb reach. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1426);--ink:light-dark(#141a33,#eef0fa);--soft:light-dark(#5b6283,#a9afcc);--line:light-dark(#dfe3f1,#28304f);
---ind:light-dark(#1d2a6b,#2b3b8f);--ind2:light-dark(#eef1fb,#18203d);--red:#e0412f;--jade:light-dark(#178a72,#3cc9a6);--amber:light-dark(#b9770e,#f2b544);--card:light-dark(#ffffff,#151b33);
---grid:light-dark(rgba(224,65,47,.10),rgba(224,65,47,.16))}
+   IDEA: a 원고지 practice sheet, the grid paper Korean kids learn to write on, on warm 한지 paper.
+   LAYOUT: phone-first. Tabs at the bottom in thumb reach; on iPad and computer they sit in the header.
+   PRACTICE is a focus mode: no tabs, one phrase at a time, a progress bar on top, the next action docked at the bottom.
+   SPEECH LEVELS have one colour each everywhere: 반말 jade, 요 blue, 습니다 plum.
+   COLOUR and TYPE: deep 청 indigo, 단청 red for speaking, jade for "got it"; Gothic A1 + IBM Plex Sans KR. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4ef,#0d1120);--ink:light-dark(#151a30,#eef0fa);--soft:light-dark(#5d6381,#a3a9c6);--line:light-dark(#e3e1da,#262d4a);
+--ind:light-dark(#1d2a6b,#2c3c94);--ind2:light-dark(#eceef8,#182040);--red:#e0412f;--red2:light-dark(#fdecea,#3a1a1a);--jade:light-dark(#178a72,#3cc9a6);--amber:light-dark(#b9770e,#f2b544);
+--card:light-dark(#ffffff,#141a31);--grid:light-dark(rgba(224,65,47,.07),rgba(224,65,47,.07));
+--lf:light-dark(#178a72,#3cc9a6);--ls:light-dark(#2f56c8,#7c9bff);--lb:light-dark(#7a3e9d,#c88ae6);
+--shadow:0 1px 2px rgba(20,26,51,.06),0 10px 28px -18px rgba(20,26,51,.35);--navh:64px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:"Gothic A1",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4{font-family:"Gothic A1",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.top{background:var(--ind);color:#fff;padding:14px max(4vw,14px) 0}
-.tw{max-width:760px;margin:0 auto}
-.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand h1{font-size:22px;font-weight:800}.brand h1 span{opacity:.7;font-weight:400;font-size:15px;margin-left:6px}
-.streak{display:flex;gap:4px;align-items:center;font-size:13px}
-.streak i{width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.18);display:block}.streak i.on{background:#ff8a7a}.streak i.today{outline:2px solid #fff}
-nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
-nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:700;font-size:15px;opacity:.75;white-space:nowrap;flex:none}
-nav a.on{background:var(--bg);color:var(--ink);opacity:1}
-nav a.hm{display:inline-flex;align-items:center;gap:6px}.home-link{color:inherit;text-decoration:none}
-.card.hero{background:var(--ind);color:#fff;border:0}.hero .ctx{color:rgba(255,255,255,.8)}.hero .tag{background:rgba(255,255,255,.16);color:#fff}.hero h2{font-size:clamp(26px,6vw,34px);margin:10px 0 4px}
-.hero .go{background:var(--red);color:#fff;min-height:54px;font-size:17px;padding:0 24px;text-decoration:none;display:inline-flex;align-items:center;border-radius:12px;font-weight:800}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.tile{display:block;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}.tile b{display:block;font-size:17px}.tile span{font-size:13px;color:var(--soft)}.tile .big{font-size:34px;margin:4px 0}
-.acct{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}.acct .grow{flex:1;min-width:200px}
-main{max-width:760px;margin:0 auto;padding:18px max(4vw,14px) 60px}
-.rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
-.rail div{font-size:12px;color:var(--soft);border-top:4px solid var(--line);padding-top:6px;line-height:1.25}
-.rail div.on{border-color:var(--red);color:var(--ink);font-weight:700}.rail div.done{border-color:var(--jade)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,4vw,28px);box-shadow:0 10px 30px -18px rgba(20,26,51,.35)}
-.sheet{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;background-position:-1px -1px}
-.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-bottom:10px}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--ind2);color:var(--ind)}
-:root[data-theme=dark] .tag{color:#c9d2ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#c9d2ff}}
-.en{font-size:clamp(20px,5vw,26px);font-weight:500;line-height:1.3;margin:6px 0 4px}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:700;transition:transform .08s,filter .15s}
+button:active{transform:scale(.97)}button:disabled{opacity:.35;cursor:default;transform:none}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+a{color:inherit}
+svg{flex:none}
+/* ---------- header + tabs ---------- */
+.top{position:sticky;top:0;z-index:40;background:var(--ind);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) max(4vw,14px) 8px}
+.tw{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;margin-right:auto}
+.brand img{border-radius:9px}.brand h1{font-size:19px;font-weight:800;white-space:nowrap}.brand h1 span{display:block;font:400 12px/1.2 "IBM Plex Sans KR";opacity:.7}
+.pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);border-radius:99px;padding:5px 11px;font-weight:700;font-size:14px;white-space:nowrap;text-decoration:none;color:#fff}
+.pill.hot{background:#ff8a7a33;color:#ffd2cb}
+.ibtn{width:42px;height:42px;min-height:42px;padding:0;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff}
+nav#nav{display:flex;gap:2px}
+nav#nav a{display:flex;align-items:center;gap:7px;color:#fff;text-decoration:none;padding:8px 12px;border-radius:12px;font-weight:700;font-size:15px;opacity:.72;white-space:nowrap}
+nav#nav a.on{opacity:1;background:rgba(255,255,255,.16)}
+@media(max-width:759px){
+ .brand h1 span{display:none}
+ nav#nav{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -8px 24px -18px rgba(0,0,0,.3)}
+ nav#nav a{flex:1;flex-direction:column;gap:2px;color:var(--soft);opacity:1;font-size:11px;font-weight:600;padding:6px 2px;border-radius:12px}
+ nav#nav a.on{color:var(--red);background:transparent}
+ nav#nav a.on svg{transform:translateY(-1px)}
+ body:not([data-view=today]) main{padding-bottom:calc(var(--navh) + 40px + env(safe-area-inset-bottom))}
+}
+body[data-view=today] .top,body[data-view=today] nav#nav,body[data-view=today] .kd-foot{display:none}
+.kd-fab{display:none!important}
+body:not([data-view=home]) .kd-banner{display:none}
+body:not([data-view=home]) .kd-foot{display:none!important}
+.kd-banner{max-width:860px!important}.kd-banner>div{background:var(--card)!important;box-shadow:var(--shadow)}
+.kd-foot{max-width:860px!important;margin:-24px auto 0!important;padding-bottom:calc(var(--navh) + 30px + env(safe-area-inset-bottom))!important}
+@media(min-width:760px){.kd-foot{padding-bottom:40px!important}}
+main{max-width:860px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+/* ---------- shared pieces ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,4vw,26px);box-shadow:var(--shadow)}
+.sheet{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--ind2);color:var(--ink);white-space:nowrap}
+.tag.ess{background:var(--red);color:#fff}
+.lvb{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px 3px 4px;border-radius:99px;background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);white-space:nowrap}
+.lvb i{font-style:normal;background:var(--c);color:#fff;border-radius:99px;padding:1px 7px;font-family:"Gothic A1"}
+.lvb.f{--c:var(--lf)}.lvb.s{--c:var(--ls)}.lvb.b{--c:var(--lb)}
+:root[data-theme=dark] .lvb i,:root:not([data-theme=light]) .lvb i{color:light-dark(#fff,#0d1120)}
 .ctx{font-size:14px;color:var(--soft)}
-.ko{font-family:"Gothic A1",sans-serif;font-weight:800;font-size:clamp(26px,7vw,40px);line-height:1.25;margin:16px 0 4px;word-break:keep-all}
-.ko .ok{color:var(--jade)}.ko .bad{color:var(--red);text-decoration:underline wavy;text-underline-offset:6px}
-.pr{font-size:15px;color:var(--soft)}
-.hidden-ko{margin:16px 0 4px;height:52px;border:2px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14px}
-.mic{display:flex;align-items:center;gap:14px;margin:18px 0 6px;flex-wrap:wrap}
-.micb{width:76px;height:76px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;padding:0;box-shadow:0 8px 20px -8px var(--red);flex:none}
-.micb.live{animation:pulse 1.2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,65,47,.55)}100%{box-shadow:0 0 0 18px rgba(224,65,47,0)}}
-@media(prefers-reduced-motion:reduce){.micb.live{animation:none;outline:4px solid var(--red)}}
-.heard{flex:1;min-width:180px;font-size:15px}.heard b{font-size:18px}
-.type{display:flex;gap:8px;margin-top:8px}.type input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
-.hint{font-size:13px;color:var(--soft);margin-top:6px}
+.hint{font-size:13px;color:var(--soft)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .b1{background:var(--ind);color:#fff}.b2{background:var(--ind2);color:var(--ink)}.b3{background:transparent;border:1px solid var(--line)}
-.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
-.rate button{min-height:56px;line-height:1.2;font-size:15px}.rate small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.bgo{background:var(--red);color:#fff;box-shadow:0 8px 18px -10px var(--red)}
+.wide{width:100%;min-height:54px;font-size:17px;border-radius:16px}
+.btn{font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+h2.sec{font-size:clamp(26px,6vw,32px);margin:6px 0 6px}.lead{color:var(--soft);margin:0 0 18px;max-width:62ch}
+h3.sub{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);font-family:"IBM Plex Sans KR";font-weight:700;margin:26px 0 10px}
+.bar{height:8px;border-radius:99px;background:var(--ind2);overflow:hidden;flex:1;min-width:60px}.bar i{display:block;height:100%;border-radius:99px}
+.score{display:inline-flex;align-items:center;font-weight:800;padding:3px 10px;border-radius:99px;color:#fff;margin-right:8px;font-size:15px}
+/* ---------- practice: focus bar ---------- */
+.lbar{position:sticky;top:0;z-index:30;background:var(--bg);margin:-18px calc(-1*max(4vw,14px)) 0;padding:calc(env(safe-area-inset-top) + 10px) max(4vw,14px) 10px;display:flex;align-items:center;gap:8px}
+.lbar .ibtn{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.prog{flex:1;display:flex;gap:3px;align-items:center}
+.prog i{flex:1;height:8px;border-radius:99px;background:var(--line)}
+.prog i.d{background:var(--jade)}.prog i.c{background:var(--red)}
+.prog i.g{flex:0 0 6px;background:transparent}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:6px 2px 12px}
+.lhead b{font-family:"Gothic A1";font-size:15px}.lhead span{font-size:13px;color:var(--soft)}
+.steps{display:flex;gap:14px;font-size:12px;color:var(--soft);overflow-x:auto;scrollbar-width:none}
+.steps span.on{color:var(--red);font-weight:700}.steps span.dn{color:var(--jade)}
+/* ---------- phrase card ---------- */
+.pcard{text-align:center}
+.pcard .who{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--soft)}
+.ask{font-size:13px;color:var(--soft);margin:18px 0 2px;letter-spacing:.02em}
+.en{font-size:clamp(22px,5.6vw,30px);font-weight:500;line-height:1.3;margin:0 auto 4px;max-width:28ch;text-wrap:balance}
+.ko{font-family:"Gothic A1",sans-serif;font-weight:800;font-size:clamp(28px,7.5vw,44px);line-height:1.3;margin:16px 0 4px;word-break:keep-all;text-wrap:balance}
+.ko .ok{color:var(--jade)}.ko .bad{color:var(--red);text-decoration:underline wavy;text-underline-offset:7px;text-decoration-thickness:2px}
+.pr{font-size:15px;color:var(--soft)}
+.hidden-ko{margin:18px auto 4px;max-width:420px;min-height:64px;border:2px dashed var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--soft);font-size:14px;padding:8px 14px}
+.speak{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px 0 6px}
+.micb{width:92px;height:92px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;padding:0;box-shadow:0 12px 26px -10px var(--red);flex:none}
+.micb.live{animation:pulse 1.2s infinite;background:#c52f1f}
+.speak.after{margin-top:16px}.speak.after .micb{width:68px;height:68px}.speak.after .micb svg{width:28px;height:28px}.micl{font-size:13px;font-weight:700;color:var(--red);letter-spacing:.02em}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,65,47,.55)}100%{box-shadow:0 0 0 22px rgba(224,65,47,0)}}
+@media(prefers-reduced-motion:reduce){.micb.live,.smic.live{animation:none;outline:4px solid var(--red)}}
+.heard{font-size:15px;max-width:440px;min-height:24px}.heard b{font-size:18px}
+.listen{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:18px auto 0;max-width:440px}
+.listen button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;font-size:13px;background:var(--ind2);border-radius:16px}
+.listen button.mine{background:color-mix(in srgb,var(--red) 10%,var(--card));color:var(--red)}
+.typeit{margin:14px auto 0;max-width:440px;text-align:left}
+.typeit summary{cursor:pointer;font-size:14px;color:var(--soft);list-style:none;text-align:center;min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px}
+.typeit summary::-webkit-details-marker{display:none}
+.type{display:flex;gap:8px;margin-top:8px}.type input,.field{flex:1;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);font-size:16px}
+/* docked action area, in thumb reach */
+.dock{position:sticky;bottom:0;z-index:20;margin:14px calc(-1*max(4vw,14px)) 0;padding:14px max(4vw,14px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%)}
+.dock .in{max-width:860px;margin:0 auto}
+.dock p{margin:0 0 8px;text-align:center;font-size:13px;color:var(--soft);font-weight:600}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rate button{min-height:62px;line-height:1.2;font-size:15px;border-radius:16px}.rate small{display:block;font-weight:400;font-size:12px;opacity:.85;margin-top:2px}
 .r1{background:var(--jade);color:#fff}.r2{background:var(--amber);color:#fff}.r3{background:var(--red);color:#fff}
-.score{display:inline-block;font-weight:800;padding:2px 10px;border-radius:8px;color:#fff;margin-right:6px}
-.play{display:inline-flex;align-items:center;gap:6px}
-.why h2{font-size:clamp(24px,5vw,32px);margin:6px 0 12px}
-.why p{max-width:62ch}
-.ex{display:grid;gap:8px;margin-top:14px}
-.ex div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--ind2)}
-.ex .k{font-weight:700;font-size:18px}.ex .e{font-size:14px;color:var(--soft)}
-.lv{display:grid;gap:10px;margin-top:14px}
-.lvr{border:1px solid var(--line);border-radius:14px;padding:12px}
+:root:not([data-theme=light]) .r1,:root:not([data-theme=light]) .r2{color:light-dark(#fff,#0d1120)}
+/* what to fix */
+.fix{margin:18px auto 0;max-width:520px;text-align:left;background:var(--red2);border-radius:16px;padding:12px 14px}.fix h4{margin:0 0 4px;font-size:15px;color:var(--red)}.fix h4 span{font-weight:400;color:var(--soft)}
+.fx{display:flex;gap:12px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--red) 18%,transparent)}.fx:first-of-type{border-top:0}.fk{flex:none;width:60px;text-align:center}.fk b{display:block;font:800 30px/1.1 "Gothic A1";color:var(--red)}.fk span{font-size:12px;color:var(--soft)}
+.ft{flex:1}.ft p{margin:0 0 6px;font-size:15px}.ft button{min-height:38px;font-size:14px;background:var(--card);display:inline-flex;align-items:center;gap:6px}.fix.sm .fk b{font-size:24px}
+/* why + level switch */
+.why .gp{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.why h2{font-size:clamp(24px,5.5vw,32px);margin:8px 0 12px}
+.why p{max-width:62ch;margin:0}
+.ex{display:grid;gap:8px;margin-top:16px}
+.ex div{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--ind2);text-align:left}
+.ex button{width:44px;padding:0;display:grid;place-items:center;background:var(--card)}
+.ex .k{font-weight:700;font-size:18px;font-family:"Gothic A1"}.ex .e{font-size:14px;color:var(--soft)}
+.lv{display:grid;gap:12px;margin-top:16px}
+.lvr{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:16px;padding:12px 14px;background:var(--card)}
+.lvr.f{--c:var(--lf)}.lvr.s{--c:var(--ls)}.lvr.b{--c:var(--lb)}
 .lvr h3{font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .lvr .ko{font-size:clamp(22px,5.5vw,28px);margin:8px 0 2px}
-.smic{width:48px;height:48px;border-radius:50%;padding:0;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+.lvr .row{margin-top:8px}.lvr .row button{display:inline-flex;align-items:center;gap:6px}
+.smic{width:52px;height:52px;border-radius:50%;padding:0;background:var(--red);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 6px 14px -8px var(--red)}
 .smic.live{animation:pulse 1.2s infinite}
+/* done */
+.done{text-align:center}
+.done .seal{width:96px;height:96px;margin:4px auto 12px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 24px/1 "Gothic A1";box-shadow:0 0 0 8px var(--red2)}
+.done h2{font-size:clamp(26px,6vw,36px);margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.stats div{border-radius:16px;padding:12px;background:color-mix(in srgb,var(--c) 12%,transparent)}.stats small{display:block;color:var(--soft);font-size:13px}
+.stats .big{color:var(--c)}
+.big{font-family:"Gothic A1";font-weight:800;font-size:40px;line-height:1}
+.note{font-size:13px;color:var(--soft);margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+/* ---------- home ---------- */
+.greet{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:4px 0 14px}
+.greet h2{font-size:clamp(26px,6.5vw,34px)}.greet p{margin:0 0 2px;color:var(--soft);font-size:14px}
+.hero{background:var(--ind);color:#fff;border:0;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero .tag{background:rgba(255,255,255,.16);color:#fff}
+.hero h2{font-size:clamp(26px,6vw,34px);margin:12px 0 2px}.hero .kt{font:700 18px "Gothic A1";opacity:.8}
+.hero .ctx{color:rgba(255,255,255,.8);margin:10px 0 0}
+.hero .plan{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 16px}
+.hero .plan span{font-size:13px;background:rgba(255,255,255,.1);border-radius:10px;padding:5px 10px}
+.hero .plan span.dn{background:rgba(60,201,166,.3)}
+.hero .bar{background:rgba(255,255,255,.18);margin:0 0 16px}
+.hero .go{min-height:56px;font-size:17px;padding:0 26px;border-radius:16px}
+.week{display:flex;align-items:center;gap:14px;margin-top:12px}
+.week .days{display:flex;gap:6px;flex:1;justify-content:space-between;max-width:460px;margin-left:auto}
+.week .days div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--soft)}
+.week .days i{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal}
+.week .days i.on{background:var(--jade);border-color:var(--jade);color:#fff}
+.week .days i.today{border-color:var(--red)}
+.week .n{text-align:center;padding-right:4px}.week .n b{display:block;font:800 30px/1 "Gothic A1"}.week .n span{font-size:12px;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.tile{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--card);box-shadow:var(--shadow)}
+.tile .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--ind2);color:var(--ind);margin-bottom:6px}
+:root:not([data-theme=light]) .tile .ic{color:light-dark(var(--ind),#c9d2ff)}
+.tile b{display:block;font-size:15px;line-height:1.25}.tile span{display:block;font-size:12px;color:var(--soft);line-height:1.3}.tile .big{font-size:28px;margin:2px 0}.tile .big span{display:inline}
+@media(max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles .tile:first-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}.tiles .tile:first-child .ic{margin:0}}
+.acct{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px;background:var(--card)}.acct .grow{flex:1;min-width:200px}
+.acct.set{display:block}.set summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+/* ---------- lessons ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:38px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;white-space:nowrap;padding:0 14px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .list{display:grid;gap:8px}
-.it{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.it .grow{flex:1}.it .t{font-weight:700}.it .s{font-size:13px;color:var(--soft)}
-.it.next{border-color:var(--red);border-width:2px}
-h2.sec{font-size:24px;margin:8px 0 6px}.lead{color:var(--soft);margin:0 0 16px;max-width:62ch}
-.bar{height:10px;border-radius:99px;background:var(--ind2);overflow:hidden;flex:1;min-width:60px}.bar i{display:block;height:100%;border-radius:99px}
-.snd{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card);margin-bottom:10px}
-.snd h3{font-size:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.snd .st{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft);margin:8px 0}
-.pairs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.pair{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 12px}
+.it{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.it .grow{flex:1}.it .t{font-weight:700;line-height:1.3}.it .t small{display:block;font:700 14px "Gothic A1";color:var(--soft);margin-top:1px}.it .s{font-size:13px;color:var(--soft);display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:3px}
+.it.next{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.st{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font:800 13px "Gothic A1";background:var(--ind2);color:var(--soft)}
+.st.o{background:transparent;border:2px solid var(--line)}.st.d{background:var(--jade);color:#fff}.st.n{background:var(--red);color:#fff}
+.lsn details{margin-top:6px}.lsn summary{cursor:pointer;font-size:13px;color:var(--soft);min-height:30px;display:inline-flex;align-items:center}
+.lsn{display:block}.lsn .top2{display:flex;align-items:center;gap:12px}
+/* ---------- sounds + words ---------- */
+.snd{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--card);margin-bottom:10px;box-shadow:var(--shadow)}
+.snd h3{font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.snd .stt{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft);margin:10px 0}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pair{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:14px;padding:4px 4px 4px 12px;background:var(--bg)}
 .pair .k{font-weight:800;font-size:19px;font-family:"Gothic A1"}.pair .e{font-size:12px;color:var(--soft)}
 .pair button{min-height:40px;width:40px;padding:0;border-radius:10px;display:grid;place-items:center}
 .pair.good{border-color:var(--jade);background:color-mix(in srgb,var(--jade) 10%,transparent)}.pair.miss{border-color:var(--red)}
-form.add{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;margin-bottom:14px}
-form.add input{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
-.done h2{font-size:clamp(28px,6vw,40px)}
-.big{font-family:"Gothic A1";font-weight:800;font-size:44px;line-height:1}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
-.stats div{background:var(--ind2);border-radius:14px;padding:12px}.stats small{display:block;color:var(--soft);font-size:13px}
-.rec{margin-top:14px;padding:12px;border-radius:14px;background:var(--ind2)}.rec .row{margin-top:8px}.rec h4{margin:0;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.rec h4 span{font-weight:400;color:var(--soft)}
-.recb{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer}.recb input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
-.fix{margin-top:14px;border-left:4px solid var(--red);padding:2px 0 2px 12px}.fix h4{margin:0 0 6px;font-size:15px}.fix h4 span{font-weight:400;color:var(--soft)}
-.fx{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.fx:first-of-type{border-top:0}.fk{flex:none;width:64px;text-align:center}.fk b{display:block;font:800 30px/1.1 "Gothic A1";color:var(--red)}.fk span{font-size:12px;color:var(--soft)}
-.ft{flex:1}.ft p{margin:0 0 6px;font-size:15px}.ft button{min-height:38px;font-size:14px}.fix.sm .fk b{font-size:24px}
-.note{font-size:13px;color:var(--soft);margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+form.add{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+form.add input{min-height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);font-size:16px}
+.empty{text-align:center;padding:28px 16px;color:var(--soft);border:2px dashed var(--line);border-radius:18px}
 .timer{font-variant-numeric:tabular-nums}
-@media(max-width:600px){form.add{grid-template-columns:minmax(0,1fr)}.rate button{font-size:14px;padding:0 6px}.micb{width:68px;height:68px}}
+@media(max-width:600px){form.add{grid-template-columns:minmax(0,1fr)}.rate button{font-size:14px;padding:0 6px}}
 </style>
 </head>
 <body>
 <header class="top"><div class="tw">
-  <div class="brand"><a href="#home" class="home-link" aria-label="Home"><h1>매일 한국어 <span>Daily Korean speaking</span></h1></a><div class="streak" id="streak" aria-label="Last 14 days"></div></div>
-  <nav id="nav"><a href="#home" aria-label="Home" class="hm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</a><a href="#today">Today</a><a href="#scenes">Lessons</a><a href="#sounds">Sounds</a><a href="#words">My words</a></nav>
+  <a href="#home" class="brand" aria-label="Home"><img src="icons/icon-192.png" alt="" width="34" height="34"><h1>매일 한국어<span>Daily Korean speaking</span></h1></a>
+  <nav id="nav" aria-label="Sections">
+   <a href="#home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</a>
+   <a href="#today"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Today</a>
+   <a href="#scenes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2"/></svg>Lessons</a>
+   <a href="#sounds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4"/></svg>Sounds</a>
+   <a href="#words"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>My words</a>
+  </nav>
+  <a href="#home" class="pill" id="streak" aria-label="Streak"></a>
+  <button class="ibtn" data-fb aria-label="Give feedback"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
 </div></header>
 <main id="app"><p>Loading your practice…</p></main>
 <script src="content.js"></script>
@@ -174,10 +281,10 @@ const VKEY='kspeak.voice';
 function koVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(e){return []}}
 function vScore(v){const n=v.name;return (/premium|프리미엄/i.test(n)?6:0)+(/enhanced|향상|고급/i.test(n)?4:0)+(/google/i.test(n)?3:0)+(/natural|neural|online/i.test(n)?3:0)+(/yuna|유나/i.test(n)?1:0)-(/compact|eloquence|grandma|grandpa|rocko|shelley|sandy|reed|flo|eddy/i.test(n)?5:0)}
 function bestVoice(){const vs=koVoices();let saved=null;try{saved=localStorage.getItem(VKEY)}catch(e){}const s=vs.find(v=>v.name===saved);if(s)return s;return vs.sort((a,b)=>vScore(b)-vScore(a))[0]||null}
-function voiceRow(){const vs=koVoices();if(!vs.length)return '';const cur=bestVoice();
- return '<div class="note" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="vsel"><b>Voice</b></label><select id="vsel" style="min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);font-size:16px;max-width:100%">'+
- vs.sort((a,b)=>vScore(b)-vScore(a)).map(v=>'<option'+(cur&&v.name===cur.name?' selected':'')+'>'+esc(v.name)+'</option>').join('')+'</select><button class="b3" data-act="say" data-t="안녕하세요, 만나서 반가워요.">Test</button>'+
- (vs.some(v=>/premium|enhanced|프리미엄|향상|고급/i.test(v.name))?'':'<span style="flex-basis:100%">For a natural voice on iPhone or iPad: Settings → Accessibility → Spoken Content → Voices → Korean → download <b>Yuna (Premium)</b>, then reopen this app.</span>')+'</div>'}
+function voiceRow(){const vs=koVoices();if(!vs.length)return '<p class="hint">No Korean voice found on this device yet.</p>';const cur=bestVoice();
+ return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="vsel" class="hint">Voice</label><select id="vsel" class="field" style="flex:1 1 200px;max-width:100%">'+
+ vs.sort((a,b)=>vScore(b)-vScore(a)).map(v=>'<option'+(cur&&v.name===cur.name?' selected':'')+'>'+esc(v.name)+'</option>').join('')+'</select><button class="b2" data-act="say" data-t="안녕하세요, 만나서 반가워요.">Test</button>'+
+ (vs.some(v=>/premium|enhanced|프리미엄|향상|고급/i.test(v.name))?'':'<p class="hint" style="flex-basis:100%;margin:0">For a natural voice on iPhone or iPad: Settings → Accessibility → Spoken Content → Voices → Korean → download <b>Yuna (Premium)</b>, then reopen this app.</p>')+'</div>'}
 function synth(text,slow){try{if(player)player.pause();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=slow?0.7:0.95;
  const v=bestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 // ---------- RECORDINGS (this device, latest take per phrase) ----------
@@ -244,100 +351,135 @@ const SPK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="c
 let ui={reveal:false,result:null,pick:null};
 const VIEWS=['home','today','scenes','sounds','words'];
 function view(){const v=(location.hash||'#home').slice(1);return VIEWS.includes(v)?v:'home'}
+const ICO={
+ slow:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>',
+ x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ l:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ r:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+ fb:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+ eye:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ kb:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>',
+ check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+ flame:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>',
+ book:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2"/></svg>',
+ wave:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4"/></svg>',
+ mark:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'};
+// Speech level of a phrase, from the "who" line: f = friend (반말), s = stranger (요), b = business (습니다).
+const LVN={f:['반말','Friend / family'],s:['요','Polite'],b:['습니다','Formal']};
+function lvOf(who){const w=String(who||'');return /반말|casual/i.test(w)?'f':/습니다|formal|business/i.test(w)?'b':/요|polite/i.test(w)?'s':null}
+const lvBadge=(k,label)=>k?'<span class="lvb '+k+'"><i>'+LVN[k][0]+'</i>'+esc(label||LVN[k][1])+'</span>':'';
+let lessonCat='all';
 function render(){
- const v=view();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
- let st='';for(let i=13;i>=0;i--){const k=addDays(-i);st+='<i class="'+(S.days[k]?'on ':'')+(i===0?'today':'')+'" title="'+k+'"></i>'}
- const cur=streakCount();document.getElementById('streak').innerHTML=st+'<span style="margin-left:6px">'+cur+' day'+(cur===1?'':'s')+'</span>';
- app.innerHTML=(v==='home'?vHome():v==='scenes'?vScenes():v==='sounds'?vSounds():v==='words'?vWords():vToday())+voiceRow()}
+ const v=view();document.body.dataset.view=v;
+ document.querySelectorAll('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+v;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const cur=streakCount();const sk=document.getElementById('streak');sk.className='pill'+(cur?' hot':'');sk.innerHTML=ICO.flame+cur;sk.title=cur+' day streak';
+ app.innerHTML=(v==='home'?vHome():v==='scenes'?vScenes():v==='sounds'?vSounds():v==='words'?vWords():vToday())}
 function streakCount(){let n=0,i=S.days[dkey()]?0:1;while(S.days[addDays(-i)]){n++;i++}return n}
 function micBlock(id,hint){
  const r=ui.result;
- const res=r?(r.hasH?'<div>'+scoreTag(r.score)+'</div><div class="hint">Heard: '+esc(r.said)+'</div>':'<div class="hint">Heard: <b>'+esc(r.said)+'</b>. That looks like English. The speech checker may not be set to Korean, so you can type or use your keyboard\'s Korean mic below.</div>'):'';
- return (dict?'<div class="mic"><button class="micb" data-mic="'+id+'" data-act="mic" aria-label="Say it out loud">'+MIC+'</button><div class="heard" id="heard-'+id+'">'+(res||esc(hint||'Tap the mic and say it in Korean. Tap again when you are done.'))+'</div></div>':
- (res?'<div style="margin-top:14px">'+res+'</div>':''))+
- '<form class="type" data-act="type"><input id="ti" lang="ko" autocomplete="off" placeholder="'+(dict?'Or type it here':'Tap here, then your keyboard\'s mic, and say it')+'" aria-label="Type or dictate in Korean"><button class="b2">Check</button></form>'+
- (dict?'<div class="hint">Tap the red mic, say it, tap again to stop. It checks your Korean and saves your voice so you can play it back.</div>':'')}
-function phraseCard(p,label,count){
- const shown=ui.reveal||ui.result;
- return '<div class="card sheet"><div class="meta"><span>'+label+'</span><span>'+count+'</span></div><span class="tag">'+esc(p.ctx)+'</span>'+
- '<div class="en">'+esc(p.en)+'</div>'+
- (shown?'<div class="ko">'+(ui.result&&ui.result.hasH?ui.result.html:esc(p.ko))+'</div>'+(p.pr?'<div class="pr">Sounds like '+esc(p.pr)+'</div>':''):'<div class="hidden-ko">Try to say it first. The Korean is hidden.</div>')+
- micBlock(p.id)+fixBlock(ui.result)+
- '<div class="row">'+(shown?'':'<button class="b3" data-act="reveal">Show Korean</button>')+'<button class="b2 play" data-act="say" data-t="'+esc(p.ko)+'">'+SPK+'Hear it</button>'+mineBtn(p.id)+'<button class="b3" data-act="say" data-slow="1" data-t="'+esc(p.ko)+'">Slow</button></div>'+
- (shown?'<div class="rate"><button class="r1" data-act="rate" data-r="1">Came easily<small>see it later</small></button><button class="r2" data-act="rate" data-r="2">Took effort<small>again tomorrow</small></button><button class="r3" data-act="rate" data-r="3">Blanked<small>start over</small></button></div>':'')+'</div>'}
-function rail(step){const n=['Warm-up','Today\'s scene','One why','Level switch'];return '<div class="rail">'+n.map((x,i)=>'<div class="'+(i<step?'done':i===step?'on':'')+'">'+(i+1)+'. '+x+'</div>').join('')+'</div>'}
-function seq(s,sc){const a=[];for(let i=0;i<s.warm.length;i++)a.push({step:0,wi:i});for(let i=0;i<sc.lines.length;i++)a.push({step:1,i});a.push({step:2});a.push({step:3});return a}
-function seqIdx(s,a){return a.findIndex(p=>p.step===s.step&&(p.step!==0||p.wi===s.wi)&&(p.step!==1||p.i===s.i))}
-function goSeq(d){const s=session();const sc=SCENES.find(x=>x.id===s.scene);const a=seq(s,sc);const k=seqIdx(s,a)+d;if(k<0||k>=a.length)return;const p=a[k];s.step=p.step;if(p.step===0)s.wi=p.wi;else s.wi=s.warm.length;if(p.step===1)s.i=p.i;if(p.step>1)s.i=sc.lines.length;ui={reveal:false,result:null};save();render();window.scrollTo({top:0})}
-function navRow(s,sc){const a=seq(s,sc);const k=seqIdx(s,a);return '<div class="row" style="justify-content:space-between;margin:0 0 12px"><button class="b3" data-act="prev"'+(k<=0?' disabled style="opacity:.4"':'')+'>‹ Back</button><span class="hint" style="align-self:center">'+(k+1)+' of '+a.length+'</span><button class="b3" data-act="fwd"'+(k>=a.length-1?' disabled style="opacity:.4"':'')+'>Next ›</button></div>'}
+ const res=r?(r.hasH?'<div>'+scoreTag(r.score)+'</div><div class="hint" style="margin-top:4px">Heard: '+esc(r.said)+'</div>':'<div class="hint">Heard: <b>'+esc(r.said)+'</b>. That looks like English. The speech checker may not be set to Korean, so type it or use your keyboard\'s Korean mic below.</div>'):'';
+ const form='<form class="type" data-act="type"><input id="ti" lang="ko" autocomplete="off" placeholder="'+(dict?'Type it in Korean':'Tap here, then your keyboard\'s mic, and say it')+'" aria-label="Type or dictate in Korean"><button class="b1">Check</button></form>';
+ return (dict?'<div class="speak'+(r?' after':'')+'"><button class="micb" data-mic="'+id+'" data-act="mic" aria-label="Say it out loud">'+MIC.replace(/30/g,'36')+'</button><div class="micl">'+(r?'TAP TO TRY AGAIN':'TAP AND SPEAK')+'</div><div class="heard" id="heard-'+id+'">'+(res||'<span class="hint">'+esc(hint||'Tap again when you finish. Your voice is saved on this device so you can compare.')+'</span>')+'</div></div>'+
+  '<details class="typeit"><summary>'+ICO.kb+'Type instead</summary>'+form+'</details>':
+ (res?'<div style="margin-top:14px">'+res+'</div>':'')+form)}
+function speakBar(id,ko){return '<div class="listen"><button data-act="say" data-t="'+esc(ko)+'">'+SPK+'Hear it</button><button data-act="say" data-slow="1" data-t="'+esc(ko)+'">'+ICO.slow+'Slowly</button>'+
+ (recIds.has(id)?'<button class="mine" data-act="mine" data-id="'+esc(id)+'">'+PLAYME+'My voice</button>':'')+'</div>'}
+function phraseCard(p,label){
+ const shown=ui.reveal||ui.result;const k=lvOf(p.ctx);
+ return '<section class="card sheet pcard"><div class="who">'+lvBadge(k)+'<span>'+esc(String(p.ctx||'').replace(/\s*\((polite |formal |casual )?(반말|요|습니다)\)\s*$/,''))+'</span></div>'+
+ '<div class="ask">'+label+'</div><h2 class="en">'+esc(p.en)+'</h2>'+
+ (shown?'<div class="ko" lang="ko">'+(ui.result&&ui.result.hasH?ui.result.html:esc(p.ko))+'</div>'+(p.pr?'<div class="pr">Sounds like '+esc(p.pr)+'</div>':''):'<div class="hidden-ko">'+ICO.eye+'Say it first. The Korean is hidden.</div>')+
+ micBlock(p.id)+fixBlock(ui.result)+speakBar(p.id,p.ko)+'</section>'+
+ '<div class="dock"><div class="in">'+(shown?'<p>How easily did it come to you?</p><div class="rate"><button class="r1" data-act="rate" data-r="1">Came easily<small>see it later</small></button><button class="r2" data-act="rate" data-r="2">Took effort<small>again tomorrow</small></button><button class="r3" data-act="rate" data-r="3">Blanked<small>start over</small></button></div>':
+ '<button class="b3 wide" data-act="reveal" style="background:var(--card)">Show the Korean</button>')+'</div></div>'}
+const STEPN=['Warm-up','Scene','One why','Levels'];
+function lessonBar(s,sc){const a=seq(s,sc);const k=seqIdx(s,a);
+ const segs=a.map((p,i)=>(i&&p.step!==a[i-1].step?'<i class="g"></i>':'')+'<i class="'+(s.done||i<k?'d':i===k?'c':'')+'"></i>').join('');
+ return '<div class="lbar"><a class="ibtn btn" href="#home" aria-label="Close lesson">'+ICO.x+'</a><button class="ibtn" data-act="prev" aria-label="Back"'+(k<=0||s.done?' disabled':'')+'>'+ICO.l+'</button>'+
+ '<div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="'+a.length+'" aria-valuenow="'+(k+1)+'" aria-label="Lesson progress">'+segs+'</div>'+
+ '<button class="ibtn" data-act="fwd" aria-label="Skip ahead"'+(k>=a.length-1||s.done?' disabled':'')+'>'+ICO.r+'</button><button class="ibtn" data-fb aria-label="Give feedback">'+ICO.fb+'</button></div>'+
+ '<div class="lhead"><b>'+esc(sc.title)+' <span lang="ko">'+esc(sc.kt)+'</span></b><div class="steps">'+STEPN.map((n,i)=>(s.warm.length||i)?'<span class="'+(s.done||i<s.step?'dn':i===s.step?'on':'')+'">'+n+'</span>':'').join('')+'</div></div>'}
 function vToday(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);
- if(s.done)return vDone(s,sc);
  if(s.step===0&&s.wi>=s.warm.length){s.step=1}
- let h=rail(s.step)+'<div class="meta"><span><b>'+esc(sc.title)+'</b> · '+esc(sc.kt)+' · <span class="tag">'+esc(sc.track)+'</span> <span class="tag">'+esc(LEVEL[sc.level].name)+'</span></span><span class="timer">about 15 min</span></div>'+navRow(s,sc);
- if(s.step===0){const p=phrase(s.warm[s.wi]);if(!p){s.wi++;return vToday()}h+=phraseCard(p,'Warm-up from '+esc(p.src),(s.wi+1)+' of '+s.warm.length)+'<p class="hint">Warm-up is capped at '+CAP+'. Anything else waits its turn, so it never piles up.</p>'}
- else if(s.step===1){const l=sc.lines[s.i];h+=phraseCard({id:sc.id+'-'+s.i,en:l[0],ko:l[1],pr:l[2],ctx:sc.who},'Today\'s scene',(s.i+1)+' of '+sc.lines.length)}
- else if(s.step===2){h+='<div class="card why"><span class="tag">One why</span><h2>'+esc(sc.why.t)+'</h2><p>'+esc(sc.why.b)+'</p><div class="ex">'+sc.why.ex.map(e=>'<div><button class="b2" data-act="say" data-t="'+esc(e[0])+'" aria-label="Hear">'+SPK+'</button><span><span class="k">'+esc(e[0])+'</span><br><span class="e">'+esc(e[1])+'</span></span></div>').join('')+'</div><div class="row"><button class="b1" data-act="next">Got it</button></div></div>'}
- else{h+='<div class="card"><span class="tag">Level switch</span><div class="en">Say this three ways: "'+esc(sc.lvl.en)+'"</div><p class="ctx">Try each one out loud before you reveal it.</p><div class="lv">'+
-  LVL.map(([k,n])=>{const r=s.lv[k];const t=sc.lvl[k];return '<div class="lvr"><h3><span>'+n+'</span>'+(dict?'<button class="smic" data-mic="lv'+k+'" data-act="lvmic" data-k="'+k+'" aria-label="Say it">'+MIC.replace(/30/g,'22')+'</button>':'')+'</h3>'+
-  (r?'<div class="ko">'+(r.html||esc(t))+'</div>'+(r.score!=null?'<div>'+scoreTag(r.score)+' <span class="hint">Heard: '+esc(r.said)+'</span></div>'+fixBlock(r,1):''):'<div class="hint" id="heard-lv'+k+'">Hidden until you try</div>')+
-  '<div class="row" style="margin-top:8px">'+(r?'':'<button class="b3" data-act="lvshow" data-k="'+k+'">Show</button>')+'<button class="b2" data-act="say" data-t="'+esc(t)+'">'+SPK+'Hear</button>'+mineBtn(sc.id+'-lv'+k)+'</div></div>'}).join('')+
-  '</div><div class="row"><button class="b1" data-act="finish">Finish today</button></div></div>'}
+ let h=lessonBar(s,sc);
+ if(s.done)return h+vDone(s,sc);
+ if(s.step===0){const p=phrase(s.warm[s.wi]);if(!p){s.wi++;return vToday()}h+=phraseCard(p,'Warm-up '+(s.wi+1)+' of '+s.warm.length+' · from '+esc(p.src))}
+ else if(s.step===1){const l=sc.lines[s.i];h+=phraseCard({id:sc.id+'-'+s.i,en:l[0],ko:l[1],pr:l[2],ctx:sc.who},'Phrase '+(s.i+1)+' of '+sc.lines.length+' · how do you say')}
+ else if(s.step===2){h+='<section class="card why"><div class="gp">One why · today\'s grammar</div><h2>'+esc(sc.why.t)+'</h2><p>'+esc(sc.why.b)+'</p><div class="ex">'+sc.why.ex.map(e=>'<div><button data-act="say" data-t="'+esc(e[0])+'" aria-label="Hear '+esc(e[0])+'">'+SPK+'</button><span><span class="k" lang="ko">'+esc(e[0])+'</span><br><span class="e">'+esc(e[1])+'</span></span></div>').join('')+'</div></section>'+
+  '<div class="dock"><div class="in"><button class="b1 wide" data-act="next">Got it</button></div></div>'}
+ else{h+='<section class="card"><div class="ask" style="margin-top:0">Level switch · say it three ways</div><h2 class="en" style="margin:4px 0 6px;max-width:none">"'+esc(sc.lvl.en)+'"</h2><p class="ctx" style="margin:0">Say each one out loud before you look. Same meaning, different person.</p><div class="lv">'+
+  LVL.map(([k,n])=>{const r=s.lv[k];const t=sc.lvl[k];const who=n.split(' (')[0];return '<div class="lvr '+k+'"><h3>'+lvBadge(k,who)+(dict?'<button class="smic" data-mic="lv'+k+'" data-act="lvmic" data-k="'+k+'" aria-label="Say it to '+esc(who)+'">'+MIC.replace(/30/g,'22')+'</button>':'')+'</h3>'+
+  (r?'<div class="ko" lang="ko">'+(r.html||esc(t))+'</div>'+(r.score!=null?'<div>'+scoreTag(r.score)+' <span class="hint">Heard: '+esc(r.said)+'</span></div>'+fixBlock(r,1):''):'<div class="hint" id="heard-lv'+k+'" style="margin-top:8px">Hidden until you try</div>')+
+  '<div class="row">'+(r?'':'<button class="b3" data-act="lvshow" data-k="'+k+'">Show</button>')+'<button class="b2" data-act="say" data-t="'+esc(t)+'">'+SPK+'Hear</button>'+(recIds.has(sc.id+'-lv'+k)?'<button class="b2" data-act="mine" data-id="'+esc(sc.id+'-lv'+k)+'" style="color:var(--red)">'+PLAYME+'Mine</button>':'')+'</div></div>'}).join('')+
+  '</div></section><div class="dock"><div class="in"><button class="bgo wide" data-act="finish">Finish today</button></div></div>'}
  return h}
-function vDone(s,sc){const mins=Math.max(1,Math.round(((s.end||Date.now())-s.start)/60000));const nxt=nextScene();
- return '<div class="card sheet done"><span class="tag">오늘 끝!</span><h2 style="margin:10px 0 6px">Nice work. That is day '+streakCount()+' in a row.</h2><p class="ctx">You spoke today\'s scene, '+s.warm.length+' warm-up phrase'+(s.warm.length===1?'':'s')+', and one sentence three ways.</p>'+
- '<div class="stats"><div><span class="big">'+s.stats.easy+'</span><small>came easily</small></div><div><span class="big">'+s.stats.effort+'</span><small>took effort</small></div><div><span class="big">'+s.stats.blank+'</span><small>blanked</small></div></div>'+
- '<p>Tomorrow: <b>'+esc(nxt.title)+'</b>. Blanked phrases come back in the warm-up.</p><p class="ctx">Got stuck on a word with your family today? Add it to <a href="#words">My words</a> and it will show up in your warm-up.</p>'+
- '<div class="row"><button class="b2" data-act="again">Practice this scene again</button><a class="b3" href="#scenes" style="display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;text-decoration:none;color:inherit;border:1px solid var(--line);font-weight:700">See all lessons</a></div><div class="note">Took about '+mins+' min.</div></div>'}
+function vDone(s,sc){const mins=Math.max(1,Math.round(((s.end||Date.now())-s.start)/60000));const nxt=nextScene();const st=streakCount();
+ return '<section class="card sheet done"><div class="seal" lang="ko">끝!</div><h2>Nice work today.</h2><p class="ctx" style="margin:0">'+(st>1?'That is <b>'+st+' days</b> in a row. ':'')+'You spoke '+sc.lines.length+' scene phrases'+(s.warm.length?', '+s.warm.length+' warm-up':'')+', and one sentence three ways in about '+mins+' min.</p>'+
+ '<div class="stats"><div style="--c:var(--jade)"><span class="big">'+s.stats.easy+'</span><small>came easily</small></div><div style="--c:var(--amber)"><span class="big">'+s.stats.effort+'</span><small>took effort</small></div><div style="--c:var(--red)"><span class="big">'+s.stats.blank+'</span><small>blanked</small></div></div>'+
+ '<p style="margin:0">Tomorrow: <b>'+esc(nxt.title)+'</b> <span lang="ko" class="ctx">'+esc(nxt.kt)+'</span></p><p class="ctx">Anything you blanked on comes back in tomorrow\'s warm-up. Got stuck on a word with family today? Add it to <a href="#words">My words</a>.</p>'+
+ '<div class="row" style="justify-content:center"><a class="b1 btn" href="#home" style="min-height:48px;padding:0 20px;border-radius:14px">Back to Home</a><button class="b2" data-act="again">Practice again</button><a class="b3 btn" href="#scenes" style="min-height:44px;padding:0 16px;border-radius:14px">All lessons</a></div></section>'}
 const fmtD=k=>new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-function lessonRow(sc,s,m,cnt){const i=SCENES.indexOf(sc);const seen=sc.lines.filter((_,j)=>S.cards[sc.id+'-'+j]).length;const isT=s.scene===sc.id;const d=m[sc.id];
- return '<div class="it'+(isT?' next':'')+'" style="display:block"><div style="display:flex;align-items:center;gap:12px"><div class="grow"><div class="t">'+esc(sc.title)+' <span style="font-weight:400;color:var(--soft)">'+esc(sc.kt)+'</span></div><div class="s"><span class="tag">'+esc(LEVEL[sc.level].name)+'</span> '+(sc.essential?'<span class="tag" style="background:var(--red);color:#fff">Essential</span> ':'')+
- (d?'Done '+esc(fmtD(d))+(cnt[sc.id]>1?' · '+cnt[sc.id]+' times':''):isT?'Today\'s lesson':'Not done yet')+(seen?' · '+seen+' of 5 in review':'')+'</div></div><button class="'+(isT?'b1':'b2')+'" data-act="pick" data-i="'+i+'">'+(isT?'Go':d?'Redo':'Start')+'</button></div>'+
- '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px;color:var(--soft);min-height:32px">Show phrases and grammar</summary><div class="ex">'+
- sc.lines.map(l=>'<div><button class="b2" data-act="say" data-t="'+esc(l[1])+'" aria-label="Hear">'+SPK+'</button><span><span class="k">'+esc(l[1])+'</span><br><span class="e">'+esc(l[0])+(l[2]?' · '+esc(l[2]):'')+'</span></span></div>').join('')+
+function lessonRow(sc,s,m,cnt){const i=SCENES.indexOf(sc);const seen=sc.lines.filter((_,j)=>S.cards[sc.id+'-'+j]).length;const isT=s.scene===sc.id&&!s.done;const d=m[sc.id];
+ return '<div class="it lsn'+(isT?' next':'')+'"><div class="top2"><div class="st '+(d?'d':isT?'n':'o')+'" aria-hidden="true">'+(d?ICO.check:isT?'▶':'')+'</div><div class="grow"><div class="t">'+esc(sc.title)+'<small lang="ko">'+esc(sc.kt)+'</small></div><div class="s">'+
+ (sc.essential?'<span class="tag ess">Essential</span>':'')+'<span class="tag">'+esc(LEVEL[sc.level].name)+'</span>'+lvBadge(lvOf(sc.who))+'<span>'+(d?'Done '+esc(fmtD(d))+(cnt[sc.id]>1?' · '+cnt[sc.id]+'×':''):isT?'Today\'s lesson':'')+(seen?' · '+seen+'/'+sc.lines.length+' in review':'')+'</span></div></div>'+
+ '<button class="'+(isT?'bgo':'b2')+'" data-act="pick" data-i="'+i+'">'+(isT?'Go':d?'Redo':'Start')+'</button></div>'+
+ '<details><summary>Preview phrases and grammar</summary><div class="ex">'+
+ sc.lines.map(l=>'<div><button data-act="say" data-t="'+esc(l[1])+'" aria-label="Hear">'+SPK+'</button><span><span class="k" lang="ko">'+esc(l[1])+'</span><br><span class="e">'+esc(l[0])+(l[2]?' · '+esc(l[2]):'')+'</span></span></div>').join('')+
  '</div><p style="margin:12px 0 4px"><b>Why:</b> '+esc(sc.why.t)+'</p><p class="ctx" style="margin:0">'+esc(sc.why.b)+'</p>'+
- '<p style="margin:12px 0 4px"><b>Level switch:</b> '+esc(sc.lvl.en)+'</p><p class="ctx" style="margin:0">'+LVL.map(([k,n])=>esc(n.split(' (')[0])+': '+esc(sc.lvl[k])).join(' · ')+'</p></details></div>'}
+ '<p style="margin:12px 0 4px"><b>Level switch:</b> '+esc(sc.lvl.en)+'</p><div style="display:grid;gap:6px">'+LVL.map(([k])=>'<div>'+lvBadge(k)+' <span lang="ko">'+esc(sc.lvl[k])+'</span></div>').join('')+'</div></details></div>'}
 function vHome(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);const due=dueList().length;const m=lastDone();const doneN=Object.keys(m).length;const st=streakCount();
  const hr=new Date().getHours();const hi=hr<11?['좋은 아침이에요','Good morning']:hr<18?['안녕하세요','Good afternoon']:['좋은 저녁이에요','Good evening'];
- const started=!s.done&&(s.step>0||s.wi>0||s.i>0);const pct=s.done?100:Math.round(100*Math.max(0,seqIdx(s,seq(s,sc)))/seq(s,sc).length);
+ const a=seq(s,sc);const k=Math.max(0,seqIdx(s,a));const started=!s.done&&k>0;const pct=s.done?100:Math.round(100*k/a.length);
  const weak=SOUNDS.map(x=>{const o=S.snd[x.k]||{a:0,m:0};return {x,o,acc:o.a>=5?Math.round(100*(1-o.m/o.a)):null}}).filter(r=>r.acc!=null).sort((a,b)=>a.acc-b.acc)[0];
  const noKo=S.stuck.filter(w=>!w.ko).length;
  const Y=window.KD_SYNC;const signed=Y&&Y.user;
  const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const howInstall=ios?'In Safari, tap Share, then <b>Add to Home Screen</b>.':/Chrome|Edg/.test(navigator.userAgent)?'Click the install icon at the right end of the address bar, or ⋮ menu → <b>Cast, save and share → Install page as app</b>.':/Safari/.test(navigator.userAgent)?'In Safari, choose File → <b>Add to Dock</b>.':'Use your browser\'s "Install app" or "Add to Home Screen" option.';
- return '<p class="ctx" style="margin:0 0 4px">'+esc(hi[1])+'</p><h2 class="sec" style="margin-top:0">'+hi[0]+'</h2>'+
- '<div class="card hero"><span class="tag">'+(s.done?'Done for today':'Today\'s lesson')+'</span><h2>'+esc(sc.title)+' <span style="font-weight:400;font-size:18px;opacity:.8">'+esc(sc.kt)+'</span></h2>'+
- '<p class="ctx" style="margin:0 0 14px">'+esc(sc.track)+' · '+esc(LEVEL[sc.level].name)+' · '+(s.done?'Finished. Come back tomorrow, or practice it again.':(due?due+' warm-up phrase'+(due===1?'':'s')+', then ':'')+'5 phrases, one why, one level switch. About 15 min.')+'</p>'+
- (s.done?'':'<div class="bar" style="background:rgba(255,255,255,.18);margin:0 0 14px"><i style="width:'+pct+'%;background:#fff"></i></div>')+
- '<a class="go" href="#today">'+(s.done?'See today\'s summary':started?'Continue':'Start today')+' ›</a></div>'+
- '<div class="tiles"><a class="tile" href="#today"><span>Streak</span><div class="big">'+st+'</div><b>day'+(st===1?'':'s')+' in a row</b></a>'+
- '<a class="tile" href="#scenes"><span>Lessons</span><div class="big">'+doneN+'<span style="font-size:18px">/'+SCENES.length+'</span></div><b>Browse or redo</b></a>'+
- '<a class="tile" href="#sounds"><span>Pronunciation</span><b style="margin-top:6px">'+(weak?'Weakest: '+weak.x.n:'Sounds tracker')+'</b><span>'+(weak?weak.acc+'% clear. Drill it':'Builds as you speak')+'</span></a>'+
- '<a class="tile" href="#words"><span>My words</span><div class="big">'+S.stuck.length+'</div><b>'+(noKo?noKo+' need Korean':'Words you couldn\'t recall')+'</b></a></div>'+
- (Y&&Y.client?'<div class="acct"><div class="grow">'+(signed?'<b>Signed in</b> · '+esc(Y.user.email||'')+'<br><span class="hint">You stay signed in on this device until you tap Sign out.'+(Y.hasPw&&!Y.hasPw()?' Set a password so you can sign in on your iPad without an email link.':'')+'</span>':'<b>Not signed in on this '+(standalone?'app':'browser')+'</b><br><span class="hint">Sign in once here and you stay signed in until you sign out. Progress syncs across devices.</span>')+'</div>'+(signed?(Y.hasPw&&!Y.hasPw()?'<button class="b1" data-act="setpw">Set a password</button>':''):'<button class="b1" data-act="signin">Sign in</button>')+'</div>':'')+
- (standalone?'':'<div class="acct"><img src="icons/icon-192.png" alt="" width="44" height="44" style="border-radius:10px"><div class="grow"><b>Put the app on your Home Screen</b><br><span class="hint">'+howInstall+' It opens straight to this page with one tap, works offline, and keeps you signed in. Sign in once inside the installed app.</span></div></div>')}
+ const plan=[[due?due+' warm-up':'',0],['5 phrases',1],['One why',2],['3 levels',3]].filter(x=>x[0]).map(x=>'<span class="'+(s.done||x[1]<s.step?'dn':'')+'">'+x[0]+'</span>').join('');
+ let wk='';for(let i=6;i>=0;i--){const dk=addDays(-i);const dd=new Date(dk+'T12:00:00');wk+='<div><i class="'+(S.days[dk]?'on ':'')+(i===0?'today':'')+'">'+(S.days[dk]?ICO.check:'')+'</i>'+dd.toLocaleDateString(undefined,{weekday:'narrow'})+'</div>'}
+ return '<div class="greet"><div><p>'+esc(hi[1])+'</p><h2 lang="ko">'+hi[0]+'</h2></div></div>'+
+ '<section class="card hero"><span class="tag">'+(s.done?'Done for today ✓':'Today\'s lesson · about 15 min')+'</span><h2>'+esc(sc.title)+'</h2><div class="kt" lang="ko">'+esc(sc.kt)+'</div>'+
+ '<div class="plan">'+plan+'</div>'+(started?'<div class="bar"><i style="width:'+pct+'%;background:#fff"></i></div>':'')+
+ '<a class="go bgo btn" href="#today">'+(s.done?'See today\'s summary':started?'Continue':'Start speaking')+' '+ICO.r+'</a>'+
+ '<p class="ctx">'+esc(sc.track)+' · '+esc(LEVEL[sc.level].name)+(sc.essential&&sc.category!=='essentials'?' · Essential':'')+'</p></section>'+
+ '<section class="card week" style="padding:14px 16px"><div class="n"><b>'+st+'</b><span>day'+(st===1?'':'s')+'</span></div><div class="days">'+wk+'</div></section>'+
+ '<div class="tiles"><a class="tile" href="#scenes"><div class="ic">'+ICO.book+'</div><div><div class="big">'+doneN+'<span style="font-size:16px;color:var(--soft)">/'+SCENES.length+'</span></div><b>Lessons done</b><span>Browse, preview or redo any lesson</span></div></a>'+
+ '<a class="tile" href="#sounds"><div class="ic">'+ICO.wave+'</div><b>'+(weak?'Weakest: '+esc(weak.x.n):'Sounds')+'</b><span>'+(weak?weak.acc+'% clear. Tap to drill it':'Your tracker builds as you speak')+'</span></a>'+
+ '<a class="tile" href="#words"><div class="ic">'+ICO.mark+'</div><div class="big">'+S.stuck.length+'</div><b>My words</b><span>'+(noKo?noKo+' need Korean':'Words you couldn\'t recall')+'</span></a></div>'+
+ '<h3 class="sub">Settings</h3>'+
+ (Y&&Y.client?'<div class="acct"><div class="grow">'+(signed?'<b>Signed in</b> · '+esc(Y.user.email||'')+'<br><span class="hint">Progress syncs across your devices.'+(Y.hasPw&&!Y.hasPw()?' Set a password to sign in on your iPad without an email link.':'')+'</span>':'<b>Not signed in on this '+(standalone?'app':'browser')+'</b><br><span class="hint">Sign in once and your progress syncs across devices.</span>')+'</div>'+(signed?(Y.hasPw&&!Y.hasPw()?'<button class="b1" data-act="setpw">Set a password</button>':''):'<button class="b1" data-act="signin">Sign in</button>')+'</div>':'')+
+ (standalone?'':'<div class="acct"><img src="icons/icon-192.png" alt="" width="40" height="40" style="border-radius:10px"><div class="grow"><b>Put the app on your Home Screen</b><br><span class="hint">'+howInstall+' One tap to open, works offline, stays signed in.</span></div></div>')+
+ '<details class="acct set"><summary style="flex:1">Voice for "Hear it"</summary><div style="flex-basis:100%">'+voiceRow()+'</div></details>'}
 function vScenes(){const s=session();const hist=S.hist||[];const m=lastDone();const cnt={};hist.forEach(x=>cnt[x.s]=(cnt[x.s]||0)+1);
  const nx=nextScene();const recent=hist.slice(-10).reverse();const doneN=Object.keys(m).length;
+ const cats=C.categories.filter(c=>SCENES.some(x=>x.category===c.id));
+ const chips=[['all','All'],['todo','Not done'],...cats.map(c=>[c.id,c.name])].map(([id,n])=>'<button class="'+(lessonCat===id?'on':'')+'" data-act="cat" data-c="'+id+'" aria-pressed="'+(lessonCat===id)+'">'+esc(n)+'</button>').join('');
+ const groups=cats.filter(c=>lessonCat==='all'||lessonCat==='todo'||lessonCat===c.id).map(c=>{const ls=ORDER.map(id=>SCENES.find(x=>x.id===id)).filter(x=>x&&x.category===c.id&&(lessonCat!=='todo'||!m[x.id])).sort((a,b)=>a.level-b.level);if(!ls.length)return '';
+  return '<h3 class="sub">'+esc(c.name)+'</h3>'+(lessonCat===c.id?'<p class="ctx" style="margin:-4px 0 10px">'+esc(c.desc)+'</p>':'')+'<div class="list">'+ls.map(sc=>lessonRow(sc,s,m,cnt)).join('')+'</div>'}).join('');
  return '<h2 class="sec">Lessons</h2><p class="lead">'+doneN+' of '+SCENES.length+' done. Your daily lesson follows a recommended path: practical essentials first, mixed with lessons from your own life.</p>'+
- '<div class="card sheet" style="margin-bottom:22px"><span class="tag">Recommended next</span><h3 style="font-size:22px;margin:8px 0 4px">'+esc(nx.title)+' <span style="font-weight:400;color:var(--soft);font-size:16px">'+esc(nx.kt)+'</span></h3><p class="ctx" style="margin:0 0 10px">'+(nx.essential?'An essential: phrases almost every conversation in Korea needs.':'From your interests: '+esc(nx.track)+'.')+' Level: '+esc(LEVEL[nx.level].name)+'.</p><button class="b1" data-act="pick" data-i="'+SCENES.indexOf(nx)+'">'+(s.scene===nx.id?'Go to it':'Practice this now')+'</button></div>'+
- (recent.length?'<h3 style="font-size:18px;margin:4px 0 8px">Recent days</h3><div class="list" style="margin-bottom:22px">'+recent.map(x=>{const sc=SCENES.find(c=>c.id===x.s);if(!sc)return '';return '<div class="it"><div class="grow"><div class="t">'+esc(fmtD(x.d))+'</div><div class="s">'+esc(sc.title)+'</div></div><button class="b2" data-act="pick" data-i="'+SCENES.indexOf(sc)+'">Redo</button></div>'}).join('')+'</div>':'')+
- C.categories.map(c=>{const ls=ORDER.map(id=>SCENES.find(x=>x.id===id)).filter(x=>x&&x.category===c.id).sort((a,b)=>a.level-b.level);if(!ls.length)return '';
-  return '<h3 style="font-size:18px;margin:18px 0 2px">'+esc(c.name)+'</h3><p class="ctx" style="margin:0 0 8px">'+esc(c.desc)+'</p><div class="list">'+ls.map(sc=>lessonRow(sc,s,m,cnt)).join('')+'</div>'}).join('')}
+ '<section class="card sheet" style="margin-bottom:18px"><span class="tag ess">Recommended next</span><h3 style="font-size:22px;margin:10px 0 2px">'+esc(nx.title)+'</h3><div lang="ko" style="font:700 16px \'Gothic A1\';color:var(--soft)">'+esc(nx.kt)+'</div><p class="ctx" style="margin:8px 0 12px">'+(nx.essential?'An essential: phrases almost every conversation in Korea needs.':'From your interests: '+esc(nx.track)+'.')+' Level: '+esc(LEVEL[nx.level].name)+'.</p><button class="bgo" data-act="pick" data-i="'+SCENES.indexOf(nx)+'">'+(s.scene===nx.id&&!s.done?'Go to it':'Practice this now')+'</button></section>'+
+ '<div class="chips" role="group" aria-label="Filter lessons">'+chips+'</div>'+(groups||'<p class="empty">All done here. Pick another filter, or redo a lesson.</p>')+
+ (recent.length?'<details class="acct set" style="margin-top:24px"><summary style="flex:1">Recent days</summary><div class="list" style="flex-basis:100%;margin-top:6px">'+recent.map(x=>{const sc=SCENES.find(c=>c.id===x.s);if(!sc)return '';return '<div class="it" style="padding:8px 12px"><div class="grow"><div class="t">'+esc(fmtD(x.d))+'</div><div class="s">'+esc(sc.title)+'</div></div><button class="b2" data-act="pick" data-i="'+SCENES.indexOf(sc)+'">Redo</button></div>'}).join('')+'</div></details>':'')}
 function vSounds(){const rows=SOUNDS.map(x=>{const o=S.snd[x.k]||{a:0,m:0};const acc=o.a?Math.round(100*(1-o.m/o.a)):null;return {x,o,acc}});
  const sorted=[...rows].sort((a,b)=>(a.acc??101)-(b.acc??101));
- return '<h2 class="sec">Sounds</h2><p class="lead">Every time you speak, the app checks the sounds American speakers usually mix up. Weakest first. Tap a word to hear it, then the mic to say it.</p>'+
- sorted.map(({x,o,acc})=>'<div class="snd"><h3>'+x.n+'</h3><div class="st"><div class="bar"><i style="width:'+(acc??0)+'%;background:'+(acc==null?'var(--line)':acc>=90?'var(--jade)':acc>=75?'var(--amber)':'var(--red)')+'"></i></div><span>'+(acc==null?'Not enough data yet':acc+'% clear · '+o.a+' tries')+'</span></div><p style="margin:0;font-size:15px">'+esc(x.tip)+'</p><div class="pairs">'+
- x.p.map((p,i)=>{const id='d-'+x.k+'-'+i;const st=ui.drill&&ui.drill[id];return '<div class="pair'+(st===true?' good':st===false?' miss':'')+'"><span><span class="k">'+esc(p[0])+'</span> <span class="e">'+esc(p[1])+'</span></span><button class="b2" data-act="say" data-t="'+esc(p[0])+'" aria-label="Hear '+esc(p[0])+'">'+SPK+'</button>'+(dict?'<button class="b2" data-mic="'+id+'" data-act="drill" data-w="'+esc(p[0])+'" aria-label="Say '+esc(p[0])+'" style="color:var(--red)">'+MIC.replace(/30/g,'20')+'</button>':'')+'</div>'}).join('')+'</div><div class="hint" id="heard-d-'+x.k+'"></div></div>').join('')+
+ return '<h2 class="sec">Sounds</h2><p class="lead">Every time you speak, the app checks the sounds American speakers usually mix up. Weakest first. Tap the speaker to hear a word, then the mic to say it.</p>'+
+ sorted.map(({x,o,acc})=>'<div class="snd"><h3 lang="ko">'+x.n+'</h3><div class="stt"><div class="bar"><i style="width:'+(acc??0)+'%;background:'+(acc==null?'var(--line)':acc>=90?'var(--jade)':acc>=75?'var(--amber)':'var(--red)')+'"></i></div><span>'+(acc==null?'Not enough data yet':acc+'% clear · '+o.a+' tries')+'</span></div><p style="margin:0;font-size:15px">'+esc(x.tip)+'</p><div class="pairs">'+
+ x.p.map((p,i)=>{const id='d-'+x.k+'-'+i;const st=ui.drill&&ui.drill[id];return '<div class="pair'+(st===true?' good':st===false?' miss':'')+'"><span><span class="k" lang="ko">'+esc(p[0])+'</span> <span class="e">'+esc(p[1])+'</span></span><button class="b2" data-act="say" data-t="'+esc(p[0])+'" aria-label="Hear '+esc(p[0])+'">'+SPK+'</button>'+(dict?'<button class="b2" data-mic="'+id+'" data-act="drill" data-w="'+esc(p[0])+'" aria-label="Say '+esc(p[0])+'" style="color:var(--red)">'+MIC.replace(/30/g,'20')+'</button>':'')+'</div>'}).join('')+'</div><div class="hint" id="heard-d-'+x.k+'"></div></div>').join('')+
  '<p class="note">Speech recognition tends to "fix" what it hears into real words, so a miss is a strong signal and a pass is a good sign, not proof.</p>'}
-function vWords(){return '<h2 class="sec">Words I couldn\'t remember</h2><p class="lead">When a word escapes you with your wife or family, jot it here. Add the Korean when you find it, and it joins your warm-up.</p>'+
- '<form class="add" data-act="addw"><input id="wen" placeholder="English (e.g. stroller)" aria-label="English" required><input id="wko" lang="ko" placeholder="Korean, if you know it (유모차)" aria-label="Korean"><button class="b1">Add</button></form><div class="list">'+
- (S.stuck.length?S.stuck.slice().reverse().map(w=>'<div class="it"><div class="grow"><div class="t">'+esc(w.en)+'</div><div class="s">'+(w.ko?esc(w.ko)+' · in your warm-up':'Korean not added yet')+'</div></div>'+
- (w.ko?'<button class="b2" data-act="say" data-t="'+esc(w.ko)+'" aria-label="Hear">'+SPK+'</button>':'<button class="b2" data-act="addko" data-id="'+w.id+'">Add Korean</button>')+'<button class="b3" data-act="delw" data-id="'+w.id+'" aria-label="Remove">✕</button></div>').join(''):'<p class="ctx">Nothing yet. The next time you reach for a word and it isn\'t there, put it here.</p>')+'</div>'}
+function vWords(){return '<h2 class="sec">My words</h2><p class="lead">When a word escapes you with your wife or family, jot it here. Add the Korean when you find it, and it joins your warm-up.</p>'+
+ '<section class="card" style="margin-bottom:16px"><form class="add" data-act="addw"><input id="wen" placeholder="English (e.g. stroller)" aria-label="English" required><input id="wko" lang="ko" placeholder="Korean, if you know it (유모차)" aria-label="Korean"><button class="bgo">Add</button></form></section><div class="list">'+
+ (S.stuck.length?S.stuck.slice().reverse().map(w=>'<div class="it"><div class="grow"><div class="t">'+esc(w.en)+(w.ko?'<small lang="ko">'+esc(w.ko)+'</small>':'')+'</div><div class="s">'+(w.ko?'In your warm-up':'Korean not added yet')+'</div></div>'+
+ (w.ko?'<button class="b2" data-act="say" data-t="'+esc(w.ko)+'" aria-label="Hear">'+SPK+'</button>':'<button class="b2" data-act="addko" data-id="'+w.id+'">Add Korean</button>')+'<button class="b3" data-act="delw" data-id="'+w.id+'" aria-label="Remove">'+ICO.x+'</button></div>').join(''):'<p class="empty">Nothing yet. The next time you reach for a word and it isn\'t there, put it here.</p>')+'</div>'}
+function seq(s,sc){const a=[];for(let i=0;i<s.warm.length;i++)a.push({step:0,wi:i});for(let i=0;i<sc.lines.length;i++)a.push({step:1,i});a.push({step:2});a.push({step:3});return a}
+function seqIdx(s,a){return a.findIndex(p=>p.step===s.step&&(p.step!==0||p.wi===s.wi)&&(p.step!==1||p.i===s.i))}
+function goSeq(d){const s=session();const sc=SCENES.find(x=>x.id===s.scene);const a=seq(s,sc);const k=seqIdx(s,a)+d;if(k<0||k>=a.length)return;const p=a[k];s.step=p.step;if(p.step===0)s.wi=p.wi;else s.wi=s.warm.length;if(p.step===1)s.i=p.i;if(p.step>1)s.i=sc.lines.length;ui={reveal:false,result:null};save();render();window.scrollTo({top:0})}
 // ---------- EVENTS ----------
 function curPhrase(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);if(s.step===0)return phrase(s.warm[s.wi]);if(s.step===1){const l=sc.lines[s.i];return {id:sc.id+'-'+s.i,ko:l[1]}}return null}
-function onSaid(said){const p=curPhrase();if(!p)return;ui.result=check(p.ko,said)||{score:0,html:'',hasH:false,said:said||'(nothing)'};if(!said)ui.result={hasH:false,said:'(nothing heard)'};LOG('say',{id:p.id,score:said&&ui.result.hasH?ui.result.score:null,heard:!!said,fix:ui.result.fix?ui.result.fix.map(f=>f.code):undefined});save();render()}
+function onSaid(said){const p=curPhrase();if(!p)return;ui.result=check(p.ko,said)||{score:0,html:'',hasH:false,said:said||'(nothing)'};if(!said)ui.result={hasH:false,said:'(nothing heard)'};LOG('say',{id:p.id,score:said&&ui.result.hasH?ui.result.score:null,heard:!!said,fix:ui.result.fix?ui.result.fix.map(f=>f.code):undefined});save();render();window.scrollTo({top:0})}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='FORM')return;const a=b.dataset.act;const s=session();const sc=SCENES.find(x=>x.id===s.scene);
  if(a==='signin'){window.KD_SIGNIN&&KD_SIGNIN();return}
+ if(a==='cat'){lessonCat=b.dataset.c;LOG('filter',{cat:lessonCat});render();return}
  if(a==='setpw'){window.KD_SETPW&&KD_SETPW();return}
  if(a==='mic'){const p=curPhrase();startMic(p.id,p.ko,onSaid);return}
  if(a==='say'){say(b.dataset.t,!!b.dataset.slow);return}
@@ -364,7 +506,8 @@ app.addEventListener('submit',e=>{e.preventDefault();const f=e.target;const a=f.
  if(a==='addw'){const en=f.querySelector('#wen').value.trim(),ko=f.querySelector('#wko').value.trim();if(!en)return;const id='w'+Date.now();S.stuck.push({id,en,ko,t:dkey()});LOG('word',{en,ko});if(ko)S.cards[id]={b:0,due:dkey(),n:0};save();render()}
  if(a==='setko'){const w=S.stuck.find(w=>w.id===f.dataset.id);const ko=f.querySelector('input').value.trim();if(w&&ko){w.ko=ko;S.cards[w.id]={b:0,due:dkey(),n:0};save()}render()}
 });
-window.addEventListener('hashchange',()=>{ui={reveal:false,result:null};render()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-fb]')&&window.KD_FEEDBACK)KD_FEEDBACK.open()});
+window.addEventListener('hashchange',()=>{ui={reveal:false,result:null};if(live)stopMic(true);render();window.scrollTo({top:0})});
 if(synthOK){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>render()}catch(e){}}
 render();
 if(window.KD_SYNC&&KD_SYNC.on){let last='';KD_SYNC.on(a=>{const k=(a.user&&a.user.id)+'|'+a.ready+'|'+(a.hasPw&&a.hasPw());if(k!==last){last=k;if(view()==='home')render()}})}

@@ -1,6 +1,12 @@
 // What's new, as data. The newest entry comes first, and its `v` is the app version.
 // Ship a user-visible change: add an entry at the top, using the next version number.
 window.KD_CHANGELOG = [
+  { v: '1.8', date: '2026-12-15', items: [
+    'New look built for speaking practice. On your phone the tabs sit at the bottom, in thumb reach.',
+    'Practice is now a focus screen: one phrase at a time, a progress bar on top, a big mic in the middle, and the rating buttons docked at the bottom.',
+    'Speech levels have their own colours everywhere: 반말 green, 요 blue, 습니다 purple.',
+    'Lessons have filter chips (Not done, Essentials, each category) and a Preview for every lesson. Home shows your week at a glance.'
+  ]},
   { v: '1.7', date: '2026-12-14', items: [
     'Sign in with a password. Set one once (from Home while signed in), then sign in on any device with no email link.',
     'The email sign-in link is still there for a first sign-in or a forgotten password.'
