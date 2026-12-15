@@ -115,7 +115,8 @@ h3.sub{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--
 .typeit summary::-webkit-details-marker{display:none}
 .type{display:flex;gap:8px;margin-top:8px}.type input,.field{flex:1;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);font-size:16px}
 /* docked action area, in thumb reach */
-.dock{position:sticky;bottom:0;z-index:20;margin:14px calc(-1*max(4vw,14px)) 0;padding:14px max(4vw,14px) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 22%)}
+.dock{position:sticky;bottom:0;z-index:20;margin:14px calc(-1*max(4vw,14px)) 0;padding:14px max(4vw,14px) calc(14px + env(safe-area-inset-bottom));background:var(--bg)}
+.dock::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
 .dock .in{max-width:860px;margin:0 auto}
 .dock p{margin:0 0 8px;text-align:center;font-size:13px;color:var(--soft);font-weight:600}
 .rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
