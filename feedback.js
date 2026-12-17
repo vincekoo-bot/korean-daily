@@ -20,6 +20,8 @@
   // ---------- usage log ----------
   function log(type, data) {
     const list = read(LOG_KEY, []);
+    // A day's session is rebuilt on each open until the learner acts, so count 'start' once per lesson per day.
+    if (type === 'start') { const day = new Date().toDateString(); if (list.some(e => e.type === 'start' && e.lesson === (data && data.lesson) && new Date(e.t).toDateString() === day)) return }
     list.push(Object.assign({ t: Date.now(), type, av: VERSION }, data || {}));
     const cut = Date.now() - MAX_AGE_DAYS * DAY;
     let out = list.filter(e => e.t >= cut);
@@ -27,8 +29,10 @@
     write(LOG_KEY, out);
   }
   window.KD_LOG = log;
-  log('open', { view: (location.hash || '#today').slice(1), ua: /iPad|iPhone/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'desktop' });
-  window.addEventListener('hashchange', () => log('view', { view: (location.hash || '#today').slice(1) }));
+  // Only log the screen name. The hash briefly holds sign-in tokens after an email link.
+  function curView() { const v = (location.hash || '#home').slice(1); return /^[a-z]{1,20}$/.test(v) ? v : (/access_token|error/.test(v) ? 'signin' : 'other') }
+  log('open', { view: curView(), ua: /iPad|iPhone/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'desktop' });
+  window.addEventListener('hashchange', () => log('view', { view: curView() }));
 
   // ---------- phrase lookup ----------
   const C = window.KD_CONTENT || { lessons: [] };
@@ -75,7 +79,7 @@
   const KINDS = [['hard', 'Too hard'], ['easy', 'Too easy'], ['korean', 'Korean sounds wrong or unnatural'], ['translation', 'Translation is off'], ['audio', 'Audio or voice problem'], ['mic', "Mic didn't get me"], ['idea', 'Idea or want this'], ['bug', 'Something broke'], ['note', 'Note to self']];
   function context() {
     let c = {}; try { c = (window.KD_CTX && window.KD_CTX()) || {} } catch (e) { }
-    c.view = c.view || (location.hash || '#today').slice(1);
+    c.view = c.view || curView();
     return c;
   }
   function ctxLabel(c) {

@@ -20,11 +20,17 @@ Ordered by expected value. Source in brackets: [V] Vincent asked, [U] seen in us
 | Idea | Why | Source |
 |---|---|---|
 | Acoustic pronunciation scoring (e.g. Azure pronunciation assessment, supports ko-KR) | Today's "What to fix" infers sounds from the words speech recognition heard; a scorer that listens to the audio catches errors the recognizer auto-corrects. Needs audio sent to a server, so opt-in and a privacy note | [V] |
+| Finish-line nudges: shorter first session, resume where you left off, "2 phrases left" | Week 1 usage: 17 opens, 0 sessions finished, 0 phrases rated | [U] |
+| Batchim (받침) mini-drills | Weakest tracked contrast: batchim 50% (6 misses of 12) | [U] |
 | Placement check for new users | Start each learner at the right level | [P] |
 | Onboarding: interests, level, who you speak with | Builds each learner's recommended path | [P] |
 | Native or recorded audio per line | Device voices vary in quality | [P] |
 | Native iOS wrapper (Capacitor) | App Store, reliable mic, notifications | [P] |
 | More categories: parenting and school, golf, baseball, movies | Personal-interest content | [V] |
+
+## Weekly reviews
+
+- **2026-12-17 (week 1).** Opened 17 times over 3 days (Dec 10, 14, 15), mostly to set up sign-in and try new versions (v1.5 to v1.8). Lesson e1 (Everyday reactions) started, never finished; 0 phrases rated; 2 mic checks (best 85%). No feedback notes. Sound tracker: batchim 50%, others 83 to 100%. Fixed: sign-in tokens from email links were being logged as a screen name (2 rows redacted, logging now records only screen names); "start" now logged once per lesson per day.
 
 ## Decisions log
 
