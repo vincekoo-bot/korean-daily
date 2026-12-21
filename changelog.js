@@ -1,6 +1,11 @@
 // What's new, as data. The newest entry comes first, and its `v` is the app version.
 // Ship a user-visible change: add an entry at the top, using the next version number.
 window.KD_CHANGELOG = [
+  { v: '1.9', date: '2026-12-21', items: [
+    'Short on time? Tap "Quick 5" on Home: five phrases in about 5 minutes, and the day still counts toward your streak.',
+    'Stopped partway? The lesson now picks up at the exact phrase where you left off, even on a later day.',
+    'A nudge near the end: "Just 2 more and today counts." Home shows how many are left.'
+  ]},
   { v: '1.8', date: '2026-12-15', items: [
     'New look built for speaking practice. On your phone the tabs sit at the bottom, in thumb reach.',
     'Practice is now a focus screen: one phrase at a time, a progress bar on top, a big mic in the middle, and the rating buttons docked at the bottom.',

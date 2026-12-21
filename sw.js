@@ -1,6 +1,6 @@
 // Offline support. Network first, so a new version shows up as soon as you're online;
 // the cached copy is used only when the network fails. Bump CACHE when the file list changes.
-const CACHE = 'kd-v1.8';
+const CACHE = 'kd-v1.9';
 const FILES = ['./', './index.html', './content.js', './changelog.js', './feedback.js', './pron.js', './sync.js', './vendor/supabase.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())) });

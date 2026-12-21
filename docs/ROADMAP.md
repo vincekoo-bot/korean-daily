@@ -11,7 +11,7 @@ How the app improves from real use. Updated every Thursday after the weekly revi
 
 ## Now (picked for the next version)
 
-- _Picked at the next Thursday review._
+- **Make finishing easy** (picked 2026-12-21, shipped v1.9): Quick 5 session, resume at the exact phrase, "2 left" nudges. Check at the next review: do opens now end in finished days?
 
 ## Backlog
 
@@ -20,7 +20,6 @@ Ordered by expected value. Source in brackets: [V] Vincent asked, [U] seen in us
 | Idea | Why | Source |
 |---|---|---|
 | Acoustic pronunciation scoring (e.g. Azure pronunciation assessment, supports ko-KR) | Today's "What to fix" infers sounds from the words speech recognition heard; a scorer that listens to the audio catches errors the recognizer auto-corrects. Needs audio sent to a server, so opt-in and a privacy note | [V] |
-| Finish-line nudges: shorter first session, resume where you left off, "2 phrases left" | Week 1 usage: 17 opens, 0 sessions finished, 0 phrases rated | [U] |
 | Batchim (받침) mini-drills | Weakest tracked contrast: batchim 50% (6 misses of 12) | [U] |
 | Placement check for new users | Start each learner at the right level | [P] |
 | Onboarding: interests, level, who you speak with | Builds each learner's recommended path | [P] |

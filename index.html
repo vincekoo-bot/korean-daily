@@ -161,6 +161,8 @@ h3.sub{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--
 .hero .tag{background:rgba(255,255,255,.16);color:#fff}
 .hero h2{font-size:clamp(26px,6vw,34px);margin:12px 0 2px}.hero .kt{font:700 18px "Gothic A1";opacity:.8}
 .hero .ctx{color:rgba(255,255,255,.8);margin:10px 0 0}
+.hero .gos{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.hero .quick{color:#fff;background:rgba(255,255,255,.14);border-radius:14px;min-height:48px;padding:0 16px;display:inline-flex;align-items:center;font-weight:700;text-decoration:none;border:0}
+.nudge{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:light-dark(#e7f6f1,#123a31);color:var(--jade);font-weight:700;font-size:14px;text-align:center}
 .hero .plan{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 16px}
 .hero .plan span{font-size:13px;background:rgba(255,255,255,.1);border-radius:10px;padding:5px 10px}
 .hero .plan span.dn{background:rgba(60,201,166,.3)}
@@ -341,8 +343,18 @@ function rateCard(id,r){const c=S.cards[id]||{b:0,due:dkey(),n:0};c.n++;
 // ---------- SESSION ----------
 function lastDone(){const m={};(S.hist||[]).forEach(x=>{m[x.s]=x.d});return m}
 function nextScene(){const m=lastDone();const id=ORDER.find(i=>!m[i])||ORDER.slice().sort((a,b)=>m[a]<m[b]?-1:m[a]>m[b]?1:0)[0];return SCENES.find(s=>s.id===id)||SCENES[0]}
-function newSession(){const sc=nextScene();return {date:dkey(),scene:sc.id,step:0,i:0,warm:dueList(),wi:0,lv:{},start:Date.now(),done:false,stats:{easy:0,effort:0,blank:0}}}
-function session(){if(!S.today||S.today.date!==dkey()){S.today=newSession();LOG('start',{lesson:S.today.scene,warm:S.today.warm.length})}return S.today}
+const QUICK=5,QWARM=2;
+function newSession(){const sc=nextScene();return {date:dkey(),scene:sc.id,step:0,i:0,i0:0,warm:dueList(),wi:0,lv:{},start:Date.now(),done:false,stats:{easy:0,effort:0,blank:0}}}
+// Resume: an unfinished lesson picks up where it stopped (same phrase, or the why/levels), even on a later day.
+function carry(prev,n){if(!prev||(prev.done&&!prev.qdone)||prev.scene!==n.scene)return n;const sc=SCENES.find(x=>x.id===n.scene);if(!sc)return n;
+ const st=prev.step>=1?prev.step:1;const i=st===1?Math.min(prev.i||0,sc.lines.length):sc.lines.length;if(st===1&&i===0)return n;
+ const rs=st===1&&i>=sc.lines.length?2:st;
+ return Object.assign(n,{resume:i,i0:rs===1?i:sc.lines.length,i:rs===1?i:sc.lines.length,step:n.warm.length?0:rs,rstep:rs,lv:rs===3?(prev.lv||{}):{}})}
+function session(){if(!S.today||S.today.date!==dkey()){const prev=S.today;S.today=carry(prev,newSession());LOG('start',{lesson:S.today.scene,warm:S.today.warm.length,resume:S.today.resume});try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}return S.today}
+function startQuick(s){const sc=SCENES.find(x=>x.id===s.scene);s.quick=true;s.qdone=false;s.done=false;s.warm=s.warm.slice(0,s.wi).concat(s.warm.slice(s.wi,s.wi+QWARM));
+ const base=s.step===1?s.i:(s.i0||0);const w=Math.max(0,s.warm.length-s.wi);s.qEnd=Math.min(sc.lines.length,base+QUICK-w);LOG('quick',{lesson:s.scene,from:base,to:s.qEnd})}
+function leftCount(s,sc){const a=seq(s,sc);const k=Math.max(0,seqIdx(s,a));return a.length-k}
+function endQuick(s){s.done=true;s.qdone=true;s.end=Date.now();S.days[dkey()]=true;S.sessions++;LOG('finish',{lesson:s.scene,quick:true,mins:Math.max(1,Math.round((s.end-s.start)/60000)),stats:s.stats,warm:s.warm.length,snd:S.snd})}
 window.KD_CTX=()=>{const s=session();const p=view()==='today'&&!s.done?curPhrase():null;return {view:view(),lesson:view()==='today'?s.scene:null,step:s.step,phrase:p&&p.id}};
 // ---------- RENDER ----------
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -401,9 +413,11 @@ function lessonBar(s,sc){const a=seq(s,sc);const k=seqIdx(s,a);
  '<button class="ibtn" data-act="fwd" aria-label="Skip ahead"'+(k>=a.length-1||s.done?' disabled':'')+'>'+ICO.r+'</button><button class="ibtn" data-fb aria-label="Give feedback">'+ICO.fb+'</button></div>'+
  '<div class="lhead"><b>'+esc(sc.title)+' <span lang="ko">'+esc(sc.kt)+'</span></b><div class="steps">'+STEPN.map((n,i)=>(s.warm.length||i)?'<span class="'+(s.done||i<s.step?'dn':i===s.step?'on':'')+'">'+n+'</span>':'').join('')+'</div></div>'}
 function vToday(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);
- if(s.step===0&&s.wi>=s.warm.length){s.step=1}
+ if(s.step===0&&s.wi>=s.warm.length){s.step=s.rstep>1?s.rstep:1;s.i=s.step===1?(s.i0||0):sc.lines.length}
+ if(s.quick&&!s.done&&s.step===1&&s.i>=s.qEnd)endQuick(s);
  let h=lessonBar(s,sc);
  if(s.done)return h+vDone(s,sc);
+ {const left=leftCount(s,sc);if(left<=2)h+='<div class="nudge">'+(S.days[dkey()]?(left===1?'Last one to finish the lesson.':'2 left to finish the lesson.'):(left===1?'Last one. Then today counts!':'Just 2 more and today counts.'))+'</div>';else if(s.resume&&s.step===1&&s.i===s.i0)h+='<div class="nudge" style="color:var(--soft);background:var(--ind2)">Picking up where you left off: phrase '+(s.i+1)+' of '+sc.lines.length+'</div>'}
  if(s.step===0){const p=phrase(s.warm[s.wi]);if(!p){s.wi++;return vToday()}h+=phraseCard(p,'Warm-up '+(s.wi+1)+' of '+s.warm.length+' · from '+esc(p.src))}
  else if(s.step===1){const l=sc.lines[s.i];h+=phraseCard({id:sc.id+'-'+s.i,en:l[0],ko:l[1],pr:l[2],ctx:sc.who},'Phrase '+(s.i+1)+' of '+sc.lines.length+' · how do you say')}
  else if(s.step===2){h+='<section class="card why"><div class="gp">One why · today\'s grammar</div><h2>'+esc(sc.why.t)+'</h2><p>'+esc(sc.why.b)+'</p><div class="ex">'+sc.why.ex.map(e=>'<div><button data-act="say" data-t="'+esc(e[0])+'" aria-label="Hear '+esc(e[0])+'">'+SPK+'</button><span><span class="k" lang="ko">'+esc(e[0])+'</span><br><span class="e">'+esc(e[1])+'</span></span></div>').join('')+'</div></section>'+
@@ -415,6 +429,11 @@ function vToday(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);
   '</div></section><div class="dock"><div class="in"><button class="bgo wide" data-act="finish">Finish today</button></div></div>'}
  return h}
 function vDone(s,sc){const mins=Math.max(1,Math.round(((s.end||Date.now())-s.start)/60000));const nxt=nextScene();const st=streakCount();
+ if(s.qdone){const n=s.stats.easy+s.stats.effort+s.stats.blank;const more=s.i<sc.lines.length;
+  return '<section class="card sheet done"><div class="seal" lang="ko">끝!</div><h2>Today counts.</h2><p class="ctx" style="margin:0">'+(st>1?'That is <b>'+st+' days</b> in a row. ':'')+'You spoke '+n+' phrase'+(n===1?'':'s')+' in about '+mins+' min.</p>'+
+  '<div class="stats"><div style="--c:var(--jade)"><span class="big">'+s.stats.easy+'</span><small>came easily</small></div><div style="--c:var(--amber)"><span class="big">'+s.stats.effort+'</span><small>took effort</small></div><div style="--c:var(--red)"><span class="big">'+s.stats.blank+'</span><small>blanked</small></div></div>'+
+  '<p style="margin:0">Next time you pick up <b>'+esc(sc.title)+'</b> at '+(more?'phrase '+(s.i+1)+' of '+sc.lines.length:'the grammar and speech levels')+'.</p>'+
+  '<div class="row" style="justify-content:center;margin-top:14px"><a class="b1 btn" href="#home" style="min-height:48px;padding:0 20px;border-radius:14px">Back to Home</a><button class="b2" data-act="keepgoing">Keep going</button></div></section>'}
  return '<section class="card sheet done"><div class="seal" lang="ko">끝!</div><h2>Nice work today.</h2><p class="ctx" style="margin:0">'+(st>1?'That is <b>'+st+' days</b> in a row. ':'')+'You spoke '+sc.lines.length+' scene phrases'+(s.warm.length?', '+s.warm.length+' warm-up':'')+', and one sentence three ways in about '+mins+' min.</p>'+
  '<div class="stats"><div style="--c:var(--jade)"><span class="big">'+s.stats.easy+'</span><small>came easily</small></div><div style="--c:var(--amber)"><span class="big">'+s.stats.effort+'</span><small>took effort</small></div><div style="--c:var(--red)"><span class="big">'+s.stats.blank+'</span><small>blanked</small></div></div>'+
  '<p style="margin:0">Tomorrow: <b>'+esc(nxt.title)+'</b> <span lang="ko" class="ctx">'+esc(nxt.kt)+'</span></p><p class="ctx">Anything you blanked on comes back in tomorrow\'s warm-up. Got stuck on a word with family today? Add it to <a href="#words">My words</a>.</p>'+
@@ -440,9 +459,9 @@ function vHome(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);const
  const plan=[[due?due+' warm-up':'',0],['5 phrases',1],['One why',2],['3 levels',3]].filter(x=>x[0]).map(x=>'<span class="'+(s.done||x[1]<s.step?'dn':'')+'">'+x[0]+'</span>').join('');
  let wk='';for(let i=6;i>=0;i--){const dk=addDays(-i);const dd=new Date(dk+'T12:00:00');wk+='<div><i class="'+(S.days[dk]?'on ':'')+(i===0?'today':'')+'">'+(S.days[dk]?ICO.check:'')+'</i>'+dd.toLocaleDateString(undefined,{weekday:'narrow'})+'</div>'}
  return '<div class="greet"><div><p>'+esc(hi[1])+'</p><h2 lang="ko">'+hi[0]+'</h2></div></div>'+
- '<section class="card hero"><span class="tag">'+(s.done?'Done for today ✓':'Today\'s lesson · about 15 min')+'</span><h2>'+esc(sc.title)+'</h2><div class="kt" lang="ko">'+esc(sc.kt)+'</div>'+
+ '<section class="card hero"><span class="tag">'+(s.done?'Done for today ✓':s.quick?'Quick session · about 5 min':'Today\'s lesson · about 15 min')+'</span><h2>'+esc(sc.title)+'</h2><div class="kt" lang="ko">'+esc(sc.kt)+'</div>'+
  '<div class="plan">'+plan+'</div>'+(started?'<div class="bar"><i style="width:'+pct+'%;background:#fff"></i></div>':'')+
- '<a class="go bgo btn" href="#today">'+(s.done?'See today\'s summary':started?'Continue':'Start speaking')+' '+ICO.r+'</a>'+
+ '<div class="gos"><a class="go bgo btn" href="#today">'+(s.done?'See today\'s summary':started?'Continue · '+leftCount(s,sc)+' left':s.rstep>1?'Finish the lesson':s.resume?'Pick up at phrase '+(s.resume+1):'Start speaking')+' '+ICO.r+'</a>'+(s.done||s.quick||s.step>1||s.rstep>1?'':'<button class="quick" data-act="quick">Short on time? Quick 5</button>')+'</div>'+
  '<p class="ctx">'+esc(sc.track)+' · '+esc(LEVEL[sc.level].name)+(sc.essential&&sc.category!=='essentials'?' · Essential':'')+'</p></section>'+
  '<section class="card week" style="padding:14px 16px"><div class="n"><b>'+st+'</b><span>day'+(st===1?'':'s')+'</span></div><div class="days">'+wk+'</div></section>'+
  '<div class="tiles"><a class="tile" href="#scenes"><div class="ic">'+ICO.book+'</div><div><div class="big">'+doneN+'<span style="font-size:16px;color:var(--soft)">/'+SCENES.length+'</span></div><b>Lessons done</b><span>Browse, preview or redo any lesson</span></div></a>'+
@@ -472,9 +491,9 @@ function vWords(){return '<h2 class="sec">My words</h2><p class="lead">When a wo
  '<section class="card" style="margin-bottom:16px"><form class="add" data-act="addw"><input id="wen" placeholder="English (e.g. stroller)" aria-label="English" required><input id="wko" lang="ko" placeholder="Korean, if you know it (유모차)" aria-label="Korean"><button class="bgo">Add</button></form></section><div class="list">'+
  (S.stuck.length?S.stuck.slice().reverse().map(w=>'<div class="it"><div class="grow"><div class="t">'+esc(w.en)+(w.ko?'<small lang="ko">'+esc(w.ko)+'</small>':'')+'</div><div class="s">'+(w.ko?'In your warm-up':'Korean not added yet')+'</div></div>'+
  (w.ko?'<button class="b2" data-act="say" data-t="'+esc(w.ko)+'" aria-label="Hear">'+SPK+'</button>':'<button class="b2" data-act="addko" data-id="'+w.id+'">Add Korean</button>')+'<button class="b3" data-act="delw" data-id="'+w.id+'" aria-label="Remove">'+ICO.x+'</button></div>').join(''):'<p class="empty">Nothing yet. The next time you reach for a word and it isn\'t there, put it here.</p>')+'</div>'}
-function seq(s,sc){const a=[];for(let i=0;i<s.warm.length;i++)a.push({step:0,wi:i});for(let i=0;i<sc.lines.length;i++)a.push({step:1,i});a.push({step:2});a.push({step:3});return a}
+function seq(s,sc){const a=[];for(let i=0;i<s.warm.length;i++)a.push({step:0,wi:i});const end=s.quick?s.qEnd:sc.lines.length;for(let i=s.i0||0;i<end;i++)a.push({step:1,i});if(!s.quick){if((s.rstep||0)<=2)a.push({step:2});a.push({step:3})}if(!a.length)a.push({step:3});return a}
 function seqIdx(s,a){return a.findIndex(p=>p.step===s.step&&(p.step!==0||p.wi===s.wi)&&(p.step!==1||p.i===s.i))}
-function goSeq(d){const s=session();const sc=SCENES.find(x=>x.id===s.scene);const a=seq(s,sc);const k=seqIdx(s,a)+d;if(k<0||k>=a.length)return;const p=a[k];s.step=p.step;if(p.step===0)s.wi=p.wi;else s.wi=s.warm.length;if(p.step===1)s.i=p.i;if(p.step>1)s.i=sc.lines.length;ui={reveal:false,result:null};save();render();window.scrollTo({top:0})}
+function goSeq(d){const s=session();const sc=SCENES.find(x=>x.id===s.scene);const a=seq(s,sc);const k=seqIdx(s,a)+d;if(k<0||k>=a.length)return;const p=a[k];s.step=p.step;if(p.step===0)s.wi=p.wi;else s.wi=s.warm.length;if(p.step===1)s.i=p.i;if(p.step>1)s.i=sc.lines.length;if(p.step===0)s.i=s.i0||0;ui={reveal:false,result:null};save();render();window.scrollTo({top:0})}
 // ---------- EVENTS ----------
 function curPhrase(){const s=session();const sc=SCENES.find(x=>x.id===s.scene);if(s.step===0)return phrase(s.warm[s.wi]);if(s.step===1){const l=sc.lines[s.i];return {id:sc.id+'-'+s.i,ko:l[1]}}return null}
 function onSaid(said){const p=curPhrase();if(!p)return;ui.result=check(p.ko,said)||{score:0,html:'',hasH:false,said:said||'(nothing)'};if(!said)ui.result={hasH:false,said:'(nothing heard)'};LOG('say',{id:p.id,score:said&&ui.result.hasH?ui.result.score:null,heard:!!said,fix:ui.result.fix?ui.result.fix.map(f=>f.code):undefined});save();render();window.scrollTo({top:0})}
@@ -489,11 +508,13 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b
  if(a==='mine'){playMine(b.dataset.id);return}
  if(a==='reveal'){ui.reveal=true;render();return}
  if(a==='rate'){const r=+b.dataset.r;const p=curPhrase();rateCard(p.id,r);LOG('rate',{id:p.id,r,step:s.step,lesson:s.scene});s.stats[r===1?'easy':r===2?'effort':'blank']++;ui={reveal:false,result:null};
-  if(s.step===0)s.wi++;else{s.i++;if(s.i>=sc.lines.length)s.step=2}save();render();window.scrollTo({top:0});return}
+  if(s.step===0){s.wi++;if(s.wi>=s.warm.length&&s.rstep>1){s.step=s.rstep;s.i=sc.lines.length}if(s.quick&&s.wi>=s.warm.length&&s.step===1&&s.i>=s.qEnd)endQuick(s)}else{s.i++;if(s.quick&&s.i>=s.qEnd){endQuick(s)}else if(s.i>=sc.lines.length)s.step=2}save();render();window.scrollTo({top:0});return}
  if(a==='next'){s.step=3;save();render();window.scrollTo({top:0});return}
  if(a==='lvmic'){const k=b.dataset.k;startMic('lv'+k,sc.lvl[k],(said)=>{const r=check(sc.lvl[k],said);s.lv[k]=r?{score:r.hasH?r.score:null,html:r.hasH?r.html:'',said,fix:r.hasH?r.fix:[],nfix:r.nfix,hasH:r.hasH}:{score:null,said:'(nothing heard)'};LOG('say',{id:sc.id+'-lv'+k,score:s.lv[k].score,heard:!!said,fix:s.lv[k].fix?s.lv[k].fix.map(f=>f.code):undefined});save();render()},sc.id+'-lv'+k);return}
  if(a==='lvshow'){s.lv[b.dataset.k]={score:null,said:''};save();render();return}
- if(a==='finish'){s.done=true;s.end=Date.now();S.days[dkey()]=true;S.sessions++;(S.hist=S.hist||[]).push({d:dkey(),s:s.scene});if(S.hist.length>400)S.hist=S.hist.slice(-400);LOG('finish',{lesson:s.scene,mins:Math.max(1,Math.round((s.end-s.start)/60000)),stats:s.stats,warm:s.warm.length,snd:S.snd});save();render();return}
+ if(a==='finish'){s.qdone=false;s.quick=false;s.done=true;s.end=Date.now();S.days[dkey()]=true;S.sessions++;(S.hist=S.hist||[]).push({d:dkey(),s:s.scene});if(S.hist.length>400)S.hist=S.hist.slice(-400);LOG('finish',{lesson:s.scene,mins:Math.max(1,Math.round((s.end-s.start)/60000)),stats:s.stats,warm:s.warm.length,snd:S.snd});save();render();return}
+ if(a==='quick'){if(s.step>1||s.rstep>1){location.hash='#today';return}startQuick(s);save();location.hash='#today';render();return}
+ if(a==='keepgoing'){s.quick=false;s.qdone=false;s.done=false;if(s.step===1&&s.i>=sc.lines.length)s.step=2;LOG('keepgoing',{lesson:s.scene});save();render();window.scrollTo({top:0});return}
  if(a==='again'){LOG('again',{lesson:s.scene});S.today=Object.assign(newSession(),{scene:s.scene,warm:[],step:1});save();render();return}
  if(a==='pick'){const sc2=SCENES[+b.dataset.i];LOG('pick',{lesson:sc2.id,rec:nextScene().id});const prev=S.today&&S.today.date===dkey()?S.today:null;S.today=Object.assign(newSession(),{scene:sc2.id});if(prev&&prev.wi>=prev.warm.length){S.today.warm=[];S.today.step=1}
   ui={reveal:false,result:null};save();location.hash='#today';render();return}
