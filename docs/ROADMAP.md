@@ -29,6 +29,7 @@ Ordered by expected value. Source in brackets: [V] Vincent asked, [U] seen in us
 
 ## Weekly reviews
 
+- **2026-12-24 (week 2).** No practice events synced since Dec 15, so v1.9 (Quick 5, resume) is untested by real use. No feedback. Server progress row still holds Dec 14 state. Next review: confirm sync shows "Synced" on each device, then judge v1.9.
 - **2026-12-17 (week 1).** Opened 17 times over 3 days (Dec 10, 14, 15), mostly to set up sign-in and try new versions (v1.5 to v1.8). Lesson e1 (Everyday reactions) started, never finished; 0 phrases rated; 2 mic checks (best 85%). No feedback notes. Sound tracker: batchim 50%, others 83 to 100%. Fixed: sign-in tokens from email links were being logged as a screen name (2 rows redacted, logging now records only screen names); "start" now logged once per lesson per day.
 
 ## Decisions log
